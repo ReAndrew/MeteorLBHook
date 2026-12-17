@@ -16,6 +16,7 @@ import meteordevelopment.meteorclient.settings.IntSetting;
 import meteordevelopment.meteorclient.settings.ItemListSetting;
 import meteordevelopment.meteorclient.settings.ItemSetting;
 import meteordevelopment.meteorclient.settings.KeybindSetting;
+import meteordevelopment.meteorclient.settings.LongSetting;
 import meteordevelopment.meteorclient.settings.ModuleListSetting;
 import meteordevelopment.meteorclient.settings.PacketListSetting;
 import meteordevelopment.meteorclient.settings.ScreenHandlerListSetting;
@@ -215,6 +216,13 @@ public final class SettingBridge {
             int max = Math.max(s.min, s.max);
             int value = Math.max(min, Math.min(max, s.get()));
             bind(s, module.integer(name, value, min, max));
+        } else if (setting instanceof LongSetting s) {
+            // Keep all 64 bits when the ClickGUI exchanges JSON with the browser.
+            var control = module.text(name, s.get().toString()).onChange(raw -> {
+                try { return Long.toString(Math.clamp(Long.parseLong(raw.trim()), s.min, s.max)); }
+                catch (NumberFormatException ignored) { return s.get().toString(); }
+            });
+            bind(s, control, Object::toString, Long::valueOf);
         } else if (setting instanceof DoubleSetting s) {
             float min = (float) Math.min(s.min, s.max);
             float max = (float) Math.max(s.min, s.max);

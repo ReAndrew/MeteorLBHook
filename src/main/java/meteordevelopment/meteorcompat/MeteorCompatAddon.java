@@ -12,6 +12,8 @@ import meteordevelopment.meteorclient.systems.modules.render.NoRender;
 import net.ccbluex.liquidbounce.config.types.group.ValueGroup;
 import net.ccbluex.liquidbounce.features.addon.LiquidBounceAddon;
 import net.ccbluex.liquidbounce.features.module.modules.render.ModuleAntiBlind;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 
@@ -24,6 +26,8 @@ import java.util.List;
  */
 public final class MeteorCompatAddon extends LiquidBounceAddon {
     private static MeteorCompatAddon instance;
+    private Runnable stopHotwire;
+    private final ValueGroup noRender = new ValueGroup("Meteor");
 
     public MeteorCompatAddon() {
         instance = this;
@@ -47,7 +51,28 @@ public final class MeteorCompatAddon extends LiquidBounceAddon {
             catch (Exception | LinkageError failure) { BugNotifier.lb(type.getSimpleName(), failure); }
         }
 
-        for (MeteorAddon addon : AddonManager.ADDONS) {
+        start(List.copyOf(AddonManager.ADDONS), false);
+        try { HudBridge.install(this); }
+        catch (Exception | LinkageError failure) { BugNotifier.lb("Meteor HUD", failure); }
+        try { registerListeners(new EventBridge()); }
+        catch (Exception | LinkageError failure) { BugNotifier.lb("EventBridge", failure); }
+        meteordevelopment.meteorclient.commands.Commands.add(new MeteorHudCommand());
+
+        if (FabricLoader.getInstance().isModLoaded("hotwire")) {
+            try { stopHotwire = HotwireBridge.install(this); }
+            catch (Exception | LinkageError failure) { BugNotifier.lb("Hotwire", failure); }
+        }
+    }
+
+    void startLate(List<EntrypointContainer<MeteorAddon>> entries) {
+        var added = AddonManager.discover(entries);
+        if (added.isEmpty()) return;
+        start(added, true);
+        ClickGuiRefresh.request();
+    }
+
+    private void start(List<MeteorAddon> added, boolean late) {
+        for (MeteorAddon addon : added) {
             try {
                 addon.onRegisterCategories();
             } catch (Throwable t) {
@@ -55,7 +80,7 @@ public final class MeteorCompatAddon extends LiquidBounceAddon {
             }
         }
 
-        for (MeteorAddon addon : AddonManager.ADDONS) {
+        for (MeteorAddon addon : added) {
             try {
                 MeteorClient.LOG.info("Initializing Meteor addon {}", addon.name);
                 addon.onInitialize();
@@ -66,18 +91,19 @@ public final class MeteorCompatAddon extends LiquidBounceAddon {
 
         try {
             var indicators = Modules.get().get(BreakIndicators.class);
-            if (indicators != null && indicators.hasExtension()) Modules.get().add(indicators);
+            if (indicators != null && indicators.hasExtension() && !Modules.get().getAll().contains(indicators))
+                Modules.get().add(indicators);
         } catch (Exception | LinkageError failure) { BugNotifier.lb("BreakIndicators", failure); }
         try {
             var render = Modules.get().get(NoRender.class);
             if (render != null) {
-                var options = new ValueGroup("Meteor");
-                SettingBridge.attach(render, options, java.util.Set.of());
-                if (options.getContainedValues().length != 0) registerValueGroup(ModuleAntiBlind.INSTANCE, options);
+                SettingBridge.attach(render, noRender, java.util.Set.of());
+                if (noRender.getBase() == null && noRender.getContainedValues().length != 0)
+                    registerValueGroup(ModuleAntiBlind.INSTANCE, noRender);
             }
         } catch (Exception | LinkageError failure) { BugNotifier.lb("AntiBlind", failure); }
         try {
-            meteordevelopment.meteorclient.gui.GuiThemes.postInit();
+            if (!late) meteordevelopment.meteorclient.gui.GuiThemes.postInit();
             WidgetBridge.attachTabs(this);
         }
         catch (Exception | LinkageError failure) { BugNotifier.lb("Meteor Tabs", failure); }
@@ -86,15 +112,15 @@ public final class MeteorCompatAddon extends LiquidBounceAddon {
             try { SettingBridge.attach(module); }
             catch (Exception | LinkageError failure) { BugNotifier.lb(module.name + " / settings", failure); }
         }
-        try { HudBridge.install(this); }
-        catch (Exception | LinkageError failure) { BugNotifier.lb("Meteor HUD", failure); }
-        try { registerListeners(new EventBridge()); }
-        catch (Exception | LinkageError failure) { BugNotifier.lb("EventBridge", failure); }
-        meteordevelopment.meteorclient.commands.Commands.add(new MeteorHudCommand());
     }
 
     @Override
     public void onStopping() {
+        if (stopHotwire != null) {
+            try { stopHotwire.run(); }
+            catch (Exception | LinkageError failure) { BugNotifier.lb("Hotwire", failure); }
+            stopHotwire = null;
+        }
         Modules.get().stop();
         WindowBridge.close();
         ChatBridge.shutdown();

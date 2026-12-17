@@ -11,6 +11,7 @@ val libraries = fileTree("../refs/deps") { include("*.jar") }
 val api = files("libs/meteor-classes")
 val orbit = file("libs/orbit-0.2.4.jar")
 val starScript = file("libs/starscript-0.2.5.jar")
+val hotwireApi = file("../refs/hotwire/hotwire-core.jar")
 val accessTools = sourceSets.create("accessTools") {
     java.srcDir("tools")
     java.include("CompileAccess.java")
@@ -38,6 +39,7 @@ val utilities = sourceSets.create("utilities") {
 dependencies {
     compileOnly(libraries)
     compileOnly(api)
+    compileOnly(files(hotwireApi))
     compileOnly(files(orbit, starScript))
 }
 
@@ -94,7 +96,7 @@ checks.forEach { (taskName, entry) ->
         mainClass.set(entry)
         enableAssertions = true
         if (taskName == "smoke") {
-            classpath += sourceSets.main.get().output + files("../refs/baritone-api-fabric-1.20.0.jar")
+            classpath += sourceSets.main.get().output + files("../refs/baritone-api-fabric-1.20.0.jar", hotwireApi)
             systemProperty("mcl.strictSmoke", "true")
         }
         if (taskName == "checkLinks") systemProperty("mcl.checkClient", "true")

@@ -2,7 +2,9 @@ package meteordevelopment.meteorcompat;
 
 import com.google.gson.JsonObject;
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import meteordevelopment.meteorclient.gui.*;
+import meteordevelopment.meteorclient.gui.tabs.Tab;
 import meteordevelopment.meteorclient.gui.tabs.Tabs;
 import meteordevelopment.meteorclient.gui.widgets.*;
 import meteordevelopment.meteorclient.gui.widgets.containers.WContainer;
@@ -18,6 +20,8 @@ import net.ccbluex.liquidbounce.features.global.GlobalManager;
 import net.minecraft.client.Minecraft;
 
 public final class WidgetBridge {
+    private static final Set<Tab> initializedTabs = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static ValueGroup tabs;
     private static net.minecraft.client.player.LocalPlayer player;
     private static final List<Widgets> live = new ArrayList<>();
     private WidgetBridge() {}
@@ -30,22 +34,28 @@ public final class WidgetBridge {
     }
 
     public static void attachTabs(MeteorCompatAddon addon) {
-        if (Tabs.get().isEmpty()) return;
-        var tabs = new ValueGroup("Meteor Tabs");
+        var registered = Tabs.get();
+        if (registered.isEmpty()) return;
+        if (tabs == null) tabs = new ValueGroup("Meteor Tabs", new CopyOnWriteArrayList<>());
         var names = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
-        for (var tab : Tabs.get()) {
+        for (var value : tabs.getContainedValues()) names.add(value.getName());
+        for (var tab : registered) {
+            if (!initializedTabs.add(tab)) continue;
             try {
                 var screen = tab.createScreen(GuiThemes.get());
                 screen.initWidgets();
                 String name = tab.name;
-                for (int n=2; !names.add(name); n++) name = tab.name + " " + n;
+                for (int n=2; names.contains(name); n++) name = tab.name + " " + n;
                 var group = group(name, screen.widgets(), actions(name));
-                if (group.getContainedValues().length != 0) tabs.tree(group);
-            } catch (Exception | LinkageError error) {
+                if (group.getContainedValues().length == 0) continue;
+                if (tabs.getKey() != null) group.walkKeyPath(tabs.getKey());
+                tabs.tree(group);
+                names.add(name);
+            } catch (Throwable error) {
                 BugNotifier.report(tab.name + " / GUI", error);
             }
         }
-        if (tabs.getContainedValues().length > 0) addon.registerValueGroup(GlobalManager.INSTANCE, tabs);
+        if (tabs.getBase() == null && !tabs.get().isEmpty()) addon.registerValueGroup(GlobalManager.INSTANCE, tabs);
     }
 
     public static void tick() {
@@ -89,7 +99,7 @@ public final class WidgetBridge {
             module.tree(group);
             if (module.getKey() != null) group.walkKeyPath(module.getKey());
             live.add(group);
-        } catch (RuntimeException | LinkageError e) {
+        } catch (Throwable e) {
             BugNotifier.report(module.name + " / GUI", e);
         }
     }

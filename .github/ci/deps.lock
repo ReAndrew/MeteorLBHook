@@ -86,3 +86,5 @@ b29ba9bce041e6ea822203d5b5a692660c87551241510ebc76eedffe684844c7 deps/oshi-core-
 03f0065023bfc3045d71bfb99872451d9ad5a0800a5a0dac34ab8c7d5c134f5d deps/sponge-mixin-0.17.5+mixin.0.8.7.jar https://maven.fabricmc.net/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar
 63769a6f662ad8943adf6be14a45e375d76a567d7ba50c2a7f1f95082c93b816 deps/text2speech-1.19.12.jar https://libraries.minecraft.net/com/mojang/text2speech/1.19.12/text2speech-1.19.12.jar
 620c2709be2a262b837cf976f6f85f6eda80a56af2ba4242e0bdc83a60fee7a5 fabric/fabric-language-kotlin-1.14.1+kotlin.2.4.20.jar https://maven.fabricmc.net/net/fabricmc/fabric-language-kotlin/1.14.1+kotlin.2.4.20/fabric-language-kotlin-1.14.1+kotlin.2.4.20.jar
+cb0452da0ad6d5b87c6af20c0a3daa328e0c5160ce45777fad94f2414f91e1ef hotwire/hotwire-0.9.8.2-beta+mc26.1-26.4.jar https://cdn.modrinth.com/data/6CCeZxnF/versions/qscmZr1l/hotwire-0.9.8.2-beta%2Bmc26.1-26.4.jar
+071939d0ae473485cc8b7c14071e46a14b042d25d81f021d2fe19523b7ccf7bc hotwire/hotwire-core.jar https://cdn.modrinth.com/data/6CCeZxnF/versions/qscmZr1l/hotwire-0.9.8.2-beta%2Bmc26.1-26.4.jar!/META-INF/jars/hotwire-core.jar

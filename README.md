@@ -2,13 +2,21 @@
 
 MCL загружает Fabric-аддоны с точкой входа `meteor`, регистрирует их модули в LiquidBounce и передаёт им события игры через Orbit. В Fabric слой занимает идентификатор `meteor-client` версии `26.3.2`.
 
-[Скачать MCL test6](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test6) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
+[Скачать MCL test7](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test7) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
 
 ## Установка
 
 1. Подготовьте профиль Minecraft 26.3 с Java 25, Fabric Loader от 0.19.5 и LiquidBounce от 0.43.1. В тестовом профиле использовались Loader 0.20.1, Fabric API 0.169.4+26.3 и Fabric Language Kotlin 1.14.1.
-2. Скопируйте **один** JAR в `mods/` рядом с LiquidBounce. Подойдёт [сборка test6](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test6) или собственная сборка `build/meteor-compat.jar`. Уберите из этого профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric.
+2. Скопируйте **один** JAR в `mods/` рядом с LiquidBounce. Подойдёт [сборка test7](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test7) или собственная сборка `build/meteor-compat.jar`. Уберите из этого профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric.
 3. Добавьте доверенные аддоны под эту версию игры и их зависимости. Аддоны исполняются как обычные моды с правами клиента. Тестовые JAR и папка `refs` для установки слоя не нужны.
+
+### Подключение через Hotwire
+
+После замены MCL перезапустите клиент один раз. Уже установленные аддоны загрузятся при старте. Если в профиле есть [Hotwire](https://github.com/dearIrene/hotwire-public/blob/main/API.md), через него можно добавлять новые аддоны во время игры. Hotwire устанавливается отдельно.
+
+Когда Hotwire завершит установку и вернётся в состояние `READY`, MCL зарегистрирует новые точки входа `meteor` и обновит ClickGUI. Если Hotwire отложил установку до следующего запуска, перезапустите клиент. Для удаления аддона или смены его версии также нужен перезапуск. После выключения аддона в Hotwire уже созданные модули могут оставаться активными до выхода.
+
+В отдельном клиенте с Hotwire `0.9.8.2-beta` проверено подключение Meteorist `26.3-2` из главного меню. В MCL появились 38 модулей и три элемента HUD аддона. В пяти профилях Fabric дополнительно проверяется, что повторное обнаружение не создаёт копии модуля, настроек и вкладки.
 
 ## Управление
 
@@ -96,7 +104,7 @@ LB сохраняет параметры одного элемента кажд�
 
 ## Сборка и тесты
 
-Команды запускаются из `layer/`. Для сборки нужны локальные библиотеки в `libs/` и подготовленном `../refs/deps/`, а также Java 25. Для тестов Fabric нужны ресурсы в `../refs/`, Linux и Bubblewrap. Для запуска клиента используются Xvfb и Mesa. Тестовые профили создаются в `build/` с отключённой внешней сетью и удаляются при выходе.
+Команды запускаются из `layer/`. Для сборки нужны Java 25, библиотеки в `libs/`, `../refs/deps/` и API в `../refs/hotwire/hotwire-core.jar`. API используется при компиляции и не попадает в JAR слоя. Для тестов Fabric нужны ресурсы в `../refs/`, Linux и Bubblewrap. Для запуска клиента используются Xvfb и Mesa. Тестовые профили создаются в `build/` с отключённой внешней сетью и удаляются при выходе. Ссылки на `playtest/` ведут к локальным отчётам и снимкам экрана, которые не входят в репозиторий.
 
 ```bash
 bash build.sh

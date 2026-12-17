@@ -9,43 +9,50 @@ import net.fabricmc.loader.api.metadata.Person;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Discovers addons from the Fabric {@code meteor} entrypoint and answers package lookups. */
 public final class AddonManager {
     public static final List<MeteorAddon> ADDONS = new ArrayList<>();
 
-    private static boolean initialized;
+    private record Entry(String modId, String definition) {}
+    private static final Set<Entry> seen = new HashSet<>();
 
     private AddonManager() {}
 
     public static void init() {
-        if (initialized) return;
-        initialized = true;
+        discover(FabricLoader.getInstance().getEntrypointContainers("meteor", MeteorAddon.class));
+    }
 
-        for (EntrypointContainer<MeteorAddon> container
-                : FabricLoader.getInstance().getEntrypointContainers("meteor", MeteorAddon.class)) {
+    /** Called on the client thread. Fabric creates fresh containers for every query. */
+    public static List<MeteorAddon> discover(List<EntrypointContainer<MeteorAddon>> entries) {
+        var added = new ArrayList<MeteorAddon>();
+        for (var container : entries) {
+            ModMetadata meta = container.getProvider().getMetadata();
             try {
+                // Record the declaration before constructing it. A failing provider must not
+                // keep running its constructor every time a different add-on starts.
+                if (!seen.add(new Entry(meta.getId(), container.getDefinition()))) continue;
                 MeteorAddon addon = container.getEntrypoint();
 
                 // Meteor's own AddonManager fills these in from the add-on's fabric.mod.json;
                 // add-ons read them (and MeteorClient.ADDON carries the same data).
-                ModMetadata meta = container.getProvider().getMetadata();
                 addon.name = meta.getName();
                 addon.authors = meta.getAuthors().stream().map(Person::getName).toArray(String[]::new);
                 if (meta.containsCustomValue("meteor-client:color")) {
                     addon.color.parse(meta.getCustomValue("meteor-client:color").getAsString());
                 }
-                // shortcut: real Meteor aborts when an add-on declares no author; the shim accepts
-                // any add-on that Fabric accepted. Upgrade if a broken add-on has to be caught.
-
-                ADDONS.add(addon);
+                added.add(addon);
             } catch (Throwable t) {
-                BugNotifier.report(container.getProvider().getMetadata().getId(), t);
+                BugNotifier.report(meta.getId(), t);
             }
         }
 
-        ADDONS.sort(Comparator.comparing(addon -> String.valueOf(addon.name)));
+        added.sort(Comparator.comparing(addon -> String.valueOf(addon.name)));
+        ADDONS.addAll(added);
+        return added;
     }
 
     public static MeteorAddon getAddonFor(Module module) {

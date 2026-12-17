@@ -627,6 +627,7 @@ public class RpcProbe {
             assert notifications[1] == 1;
             assert client.getState() == DiscordIpcClient.State.CONNECTED;
             checkLifecycle(minecraft);
+            meteordevelopment.meteorcompat.LateProbe.check(addon);
             manager.notifyStopping();
             System.out.println("One handshake, text overrides, reconnect and LB restoration passed");
         } finally {

@@ -1,6 +1,7 @@
 import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.gui.DefaultSettingsWidgetFactory;
 import meteordevelopment.meteorclient.settings.DoubleSetting;
+import meteordevelopment.meteorclient.settings.LongSetting;
 import meteordevelopment.meteorclient.settings.StringListSetting;
 import meteordevelopment.meteorclient.settings.Settings;
 import meteordevelopment.meteorclient.gui.renderer.GuiRenderer;
@@ -96,8 +97,26 @@ class Widgets {
                 .name("distance").defaultValue(4.0).min(0.0).build());
         var offset = settings.getDefaultGroup().add(new DoubleSetting.Builder()
                 .name("offset").defaultValue(-1.0).build());
+        var seed = settings.getDefaultGroup().add(new LongSetting.Builder()
+                .name("seed").defaultValue(9_007_199_254_740_993L).build());
+        var bounded = settings.getDefaultGroup().add(new LongSetting.Builder().name("bounded").range(12L, -8L).build());
         Value[] fields = WidgetBridge.group("Numbers", theme.settings(settings), Runnable::run).getContainedValues();
-        assert fields.length == 2 && fields[0].isPersistent();
+        assert fields.length == 4 && fields[0].isPersistent();
+        assert fields[2].isPersistent() && fields[2].get().equals("9007199254740993");
+        fields[2].set(" 9223372036854775807 ");
+        assert seed.get() == Long.MAX_VALUE;
+        var savedSeed = seed.toTag();
+        assert seed.parse("-9223372036854775808") && fields[2].get().equals("-9223372036854775808");
+        fields[2].set("9223372036854775808");
+        fields[2].set("1.5");
+        assert seed.get() == Long.MIN_VALUE && fields[2].get().equals("-9223372036854775808");
+        seed.fromTag(savedSeed);
+        assert seed.get() == Long.MAX_VALUE && fields[2].get().equals("9223372036854775807");
+        seed.reset();
+        assert fields[2].get().equals("9007199254740993");
+        assert bounded.min == -8 && bounded.max == 12 && !bounded.set(13L);
+        fields[3].set("-100");
+        assert bounded.get() == -8L && fields[3].get().equals("-8");
         fields[0].set("1.0000000000000002");
         fields[0].set("NaN");
         fields[0].set("1e400");

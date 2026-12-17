@@ -5,7 +5,7 @@ case "${1:-}" in
     ""|--skip-tests) ;;
     *) echo "Usage: bash build.sh [--skip-tests]" >&2; exit 2 ;;
 esac
-deps="../refs/deps/*:libs/*"
+deps="../refs/deps/*:../refs/hotwire/hotwire-core.jar:libs/*"
 mkdir -p build
 out=$(mktemp -d build/classes.XXXXXX)
 trap 'rm -rf "$out"' EXIT

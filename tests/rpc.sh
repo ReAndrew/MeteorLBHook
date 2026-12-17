@@ -5,7 +5,10 @@ mode=${1:-numby}
 logdir="$PWD/build/rpc-$mode"
 source tests/fabric-env.sh
 javac -proc:none -cp "$refs/deps/*" -d "$testdir/launcher" tests/rpc/KnotCheck.java
-javac -proc:none -cp "build/meteor-compat.jar:$refs/deps/*:libs/*" -d "$testdir/probe" tests/AddonVersions.java tests/rpc/RpcProbe.java
+testcp="build/meteor-compat.jar:$refs/deps/*:libs/*"
+javac -proc:none -cp "$testcp" -d "$testdir/fixture" tests/rpc/late/LateAddon.java
+jar --create --file "$testdir/mods/mcl-late.jar" -C tests/rpc/late fabric.mod.json -C "$testdir/fixture" .
+javac -proc:none -cp "$testdir/fixture:$testcp" -d "$testdir/probe" tests/AddonVersions.java tests/rpc/{RpcProbe,late/LateProbe}.java
 cp tests/rpc/older-config-fields.json "$testdir/legacy-fields.json"
 cd "$testdir"
 theme="$refs/LiquidBounce/src-theme/src/routes/clickgui/setting/common/GenericSetting.svelte"
@@ -32,5 +35,6 @@ timeout 90 "${sandbox[@]}" /jdk/bin/java -ea -Dliquidbounce.folder=/test/LiquidB
     -cp "$cp" KnotCheck >"$logdir/output.log" 2>&1 || { tail -n 38 "$logdir/output.log"; exit 1; }
 cd "$logdir"
 if grep -E 'MCL (LB|Addon) Error|/ERROR\]|\[stub\]' output.log; then exit 1; fi
+awk -F'Initializing Meteor addon ' 'NF > 1 && seen[$2]++ { print "Repeated initialization of " $2; exit 1 }' output.log
 grep -Fq "MCL Fabric RPC test passed" output.log
 grep -E 'Registered modules|ClickGUI (bound|checked)|MCL Fabric RPC test passed|round trip passed|restoration passed|in-world presence' output.log

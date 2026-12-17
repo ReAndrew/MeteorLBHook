@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "mcl_late_test",
+  "version": "1.0.0",
+  "name": "Late Fixture",
+  "authors": ["MCL Test"],
+  "environment": "client",
+  "entrypoints": { "mcl-test-late": ["test.late.LateAddon"] },
+  "depends": { "meteor-client": "*" },
+  "custom": { "meteor-client:color": "11,22,33,44" }
+}
