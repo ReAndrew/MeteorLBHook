@@ -1,5 +1,12 @@
-db9e95b44a2c04ae489ece19ac7cf341442b63076bff298a80766e549d2f005a addons/Numby-Hack-2.9.1.jar https://github.com/cqb13/Numby-hack/releases/download/mc26.3-v2.9.1/Numby-Hack-2.9.1.jar
-3a9fdd778297674388b142c649e33618ad40c8cab75f0e8742aa60949cb4ac9f addons/meteorist-26.3-2.jar https://github.com/Zgoly/Meteorist/releases/download/v26.3-2/meteorist-26.3-2.jar
-d22151e0ec2ac6469c94ae370e477aa6eac84c6c49c7289f7833e11c3b5e5667 test-addons/meteorist-26.3-1.jar https://github.com/Zgoly/Meteorist/releases/download/v26.3-1/meteorist-26.3-1.jar
 543fe0bcae4c7a43d49e711460523e3c4f6253a7c668a9f9b09288e90053d475 fabric/fabric-api-0.169.4+26.3.jar https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.169.4+26.3/fabric-api-0.169.4+26.3.jar
 07e54af242d132ed55c4e8aa595544582ef1f847640d26d4ed677c33c4a571ce LiquidBounce/src-theme/src/routes/clickgui/setting/common/GenericSetting.svelte https://raw.githubusercontent.com/CCBlueX/LiquidBounce/43a2a7e8ea6e3ce7a445df907ee12b984e9a4e14/src-theme/src/routes/clickgui/setting/common/GenericSetting.svelte
+db9e95b44a2c04ae489ece19ac7cf341442b63076bff298a80766e549d2f005a MODS_TO_CHECK/Numby-Hack-2.9.1.jar https://github.com/cqb13/Numby-hack/releases/download/mc26.3-v2.9.1/Numby-Hack-2.9.1.jar
+6e2aaf2a701cbc2c6c90683d5c3bc420b1c7dd0ada3d0d39badda97311f597dd MODS_TO_CHECK/better-search-0.4.0+mc26.3.jar https://github.com/OfficialSparkMC/Better-Search/releases/download/v0.4.0/better-search-0.4.0%2Bmc26.3.jar
+f2c73bb52b61068b1cc2da16c9c8aa616650e8858821451b5b0dceb2536e2dfa MODS_TO_CHECK/catppuccin-addon-2.4.0+mc26.3.jar https://cdn.modrinth.com/data/3Q35hPRA/versions/tZMGnkFG/catppuccin-addon-2.4.0%2Bmc26.3.jar
+4d79c81254ceed531de34950a0fc9eca0cc8977f037e936d2eaece2f759dfae1 MODS_TO_CHECK/dino-printer-1.3.1+mc26.3.jar https://github.com/Gingerbeard5773/dino-printer/releases/download/v1.3.1%2Bmc26.3/dino-printer-1.3.1%2Bmc26.3.jar
+5368d27df624abcc28554faad76b49ec69e55f6e947e9a84ef8e25f232938d19 MODS_TO_CHECK/mapart-exporter-0.3.1.jar https://github.com/cqb13/Mapart-Exporter-Addon/releases/download/mc26.3-v0.3.1/mapart-exporter-0.3.1.jar
+8ba9ee1c3c7d0181f97313682ab73f9c55bab8ca2695df241c9e0d13bc3493d9 MODS_TO_CHECK/meteor-entity-list-1.3.0-fabric-26.3.jar https://github.com/Dalict/Meteor-Entitylist-Plugin/releases/download/v1.3.0/meteor-entity-list-1.3.0-fabric-26.3.jar
+4e7288e6d337f16ff123475334fd6d1c009dfbb0ba644a8608890f50cdc10083 MODS_TO_CHECK/meteor-pro-armor-hud-1.0.1-fabric-26.3.jar https://github.com/Dalict/Meteor-ProArmor-Hud/releases/download/v1.0.1/meteor-pro-armor-hud-1.0.1-fabric-26.3.jar
+d22151e0ec2ac6469c94ae370e477aa6eac84c6c49c7289f7833e11c3b5e5667 MODS_TO_CHECK/meteorist-26.3-1.jar https://github.com/Zgoly/Meteorist/releases/download/v26.3-1/meteorist-26.3-1.jar
+3a9fdd778297674388b142c649e33618ad40c8cab75f0e8742aa60949cb4ac9f MODS_TO_CHECK/meteorist-26.3-2.jar https://github.com/Zgoly/Meteorist/releases/download/v26.3-2/meteorist-26.3-2.jar
+0cdd48bf0046a9d4084646785d5267d12b3aebe7b6c316750b284ce0fae988ff MODS_TO_CHECK/wayclef-0.9.0-beta.7-mc26.3.jar https://github.com/VaporUnlocked/Wayclef/releases/download/v0.9.0-beta.7/wayclef-0.9.0-beta.7-mc26.3.jar

@@ -20,6 +20,7 @@ final class CefDriver {
     private static CompletableFuture<String> pending;
     private static int sequence;
     private static String marker;
+    private static String readinessCheck;
 
     static boolean enabled() {
         return "cef".equals(System.getenv("LB_BROWSER_BACKEND"));
@@ -30,12 +31,16 @@ final class CefDriver {
                 ? cached.getBrowser() : ScreenManager.INSTANCE.getMainBrowser();
         if (!(main instanceof CefBackedBrowser page) || !page.isInitialized()) return;
         var api = page.getBrowserApi$net_ccbluex_liquidbounce_cef();
+        if (api.isLoading()) return;
         if (pending != null) {
             if (pending.isDone()) {
                 String output = pending.join();
                 if (marker != null) {
                     int at = output.indexOf(marker);
                     if (at < 0) {
+                        // A navigation can discard the first document and its response marker.
+                        // Only the read-only panel check can run again. Never replay a click.
+                        if (readinessCheck != null) api.executeJavaScript(readinessCheck, "mcl-test.js", 1);
                         pending = new CompletableFuture<>();
                         api.getSource(pending::complete);
                         return;
@@ -43,6 +48,7 @@ final class CefDriver {
                     int start = at + marker.length();
                     output = URLDecoder.decode(output.substring(start, output.indexOf('"', start)), StandardCharsets.UTF_8);
                     marker = null;
+                    readinessCheck = null;
                 }
                 Path file = Files.writeString(Path.of("cef.tmp"), output);
                 Files.move(file, RESPONSE);
@@ -61,6 +67,8 @@ final class CefDriver {
                     1, component -> saved.complete("{}"));
         } else {
             // This JCEF build exposes executeJavaScript and getSource, but no native DevTools observer.
+            boolean checking = input.startsWith("probe:");
+            if (checking) input = input.substring("probe:".length());
             marker = "data-mcl-test=\"" + (++sequence) + ":";
             String script = """
                     (() => {
@@ -71,6 +79,7 @@ final class CefDriver {
                             '%d:' + encodeURIComponent(JSON.stringify(response)));
                     })();
                     """.formatted(input, sequence);
+            if (checking) readinessCheck = script;
             api.executeJavaScript(script, "mcl-test.js", 1);
             pending = new CompletableFuture<>();
             api.getSource(pending::complete);

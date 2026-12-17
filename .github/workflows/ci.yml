@@ -52,7 +52,7 @@ jobs:
             python3 .github/ci/fetch.py
           fi
 
-      - name: Run compatibility checks and five isolated Fabric profiles
+      - name: Check ten add-on JARs and run five isolated Fabric profiles
         if: steps.flags.outputs.tests == 'true'
         env:
           MCL_RPC_SANDBOX: docker

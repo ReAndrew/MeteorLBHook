@@ -2,7 +2,7 @@
 
 Основная связка для проверки — Minecraft 26.3, Java 25, LiquidBounce 0.43.1, Numby Hack 2.9.1 и Meteorist 26.3-2. Сначала проверяем, есть ли функция или алиас в LB. Для существующей функции достаточно адаптера и теста.
 
-Для проверки в игре используйте [test7](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test7). Для сравнения доступен [test6](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test6). В `build/` находятся результаты последнего запуска. Ссылки на `playtest/` относятся к локальным отчётам.
+Для проверки в игре используйте [test8](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test8). Для сравнения доступны [test7](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test7) и [test6](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test6). В `build/` находятся результаты последнего запуска. Ссылки на `playtest/` относятся к локальным отчётам.
 
 ## Очередь
 
@@ -80,6 +80,11 @@
 - [x] 42. В отдельном профиле Hotwire 0.9.8.2-beta добавил Meteorist 26.3-2 после старта клиента. Зарегистрированы 38 модулей и три элемента HUD аддона. Повторная проверка точек входа покрыта тестом в каждом из пяти профилей Fabric.
 - [x] 43. Поддержаны `LongSetting` и `SwingMode`. Значение `long` передаётся в тему строкой без потери точности. У десяти JAR из `MODS_TO_CHECK` разрешились прямые ссылки на API. В Wayclef 0.9.0-beta.7 не совпали два из трёх селекторов миксинов. В Gradle и `build.sh` совпали 624 файла без учёта манифеста.
 
+### Сборка test8
+
+- [x] 44. Воспроизведён сбой Wayclef при загрузке `Modules` на test7. В test8 применились оба перенаправления. В отдельном профиле проверено чтение настроек `wayclef-navigation` по старому имени `soprano-navigation`. В тестах Fabric проверяются старый формат MCL, группы настроек Meteor и пропуск модулей с `serialize=false`.
+- [x] 45. Подготовка тестовых JAR через `--addons-only`. Локальная проверка `folder` охватывает всю папку, в CI проверяются десять закреплённых файлов. Прошли проверки 2 191 ссылки и 69 селекторов. В свежем рабочем каталоге сверены 102 входных файла, пять профилей Fabric и совпадение JAR с локальной сборкой.
+
 ### Отдельная проверка
 
 - [ ] Живой Discord. Обмен со штатным клиентом RPC LB проверен в изолированном профиле через Unix-сокет.
@@ -99,6 +104,18 @@
 - [x] Notifier LB. Проверены заголовки `MCL Addon Error`, `MCL LB Error`, короткое сообщение и подавление повторов.
 
 ## Проверка аддонов
+
+Результаты для семи дополнительных аддонов. Подключение в одиночном мире использует Hotwire. В остальных строках проверялся отдельный запуск Minecraft до главного меню. Работа всех функций в мире не проверялась.
+
+| Аддон | Результат | Версия MCL |
+| --- | --- | --- |
+| Entity List 1.3.0 | Зарегистрирован и включён HUD `entity-list` в одиночном мире | test7 |
+| Pro Armor HUD 1.0.1 | Зарегистрирован и включён модуль `pro-armor-hud` в одиночном мире | test7 |
+| Better Search 0.4.0 | Вкладка `Search`, команда и модуль `better-search` | test8 |
+| Catppuccin 2.4.0 | Инициализация прошла, тема LB осталась активной | test8 |
+| Mapart Exporter 0.3.1 | Пять команд и модуль `mapart-selector`. Экспорт PNG не проверялся | test8 |
+| Dino Printer 1.3.1 | Зарегистрирован `dino-printer` с Litematica 0.29.2 и MaLiLib 0.30.3. Печать не проверялась | test8 |
+| Wayclef 0.9.0-beta.7 | Команда, модуль, оба перенаправления и импорт по старому имени | test8 |
 
 В test7 для дополнительного набора проверены прямые ссылки и селекторы миксинов Meteor. В Entity List 1.3.0, Pro Armor HUD 1.0.1, Better Search 0.4.0, Catppuccin 2.4.0, Mapart Exporter 0.3.1 и Dino Printer 1.3.1 пропусков на этих этапах нет. Для Dino Printer отдельно нужны Litematica и MaLiLib. У Wayclef отсутствуют нужные точки в `Freecam.onTick` и `Modules.fromTag`. Статическая проверка не подтверждает работу аддонов в игре.
 
@@ -131,6 +148,7 @@
 | Команда | Что смотреть |
 | --- | --- |
 | `bash build.sh` | Сборка, виджеты, уведомления, внутренние ссылки и `build/coverage.log` |
+| `python3 .github/ci/fetch.py --addons-only`, затем `bash tests/addons.sh folder` | Скачивание десяти JAR и проверка всех JAR в `MODS_TO_CHECK` без запуска. Отчёты в `build/folder/` |
 | `bash tests/addons.sh all` | `build/links.log`, `build/mixins.log`, `build/addons.log`, `build/addons/*.log`. Код 1 означает, что в расширенном наборе остались пропуски |
 | `bash tests/run.sh theme` | Основные аддоны, пять запусков Fabric, одиночный мир и повторный запуск. В `build/client-both-theme/` остаются журналы и снимки |
 | `bash tests/cef-assets.sh`, затем `bash tests/run.sh cef` | Тот же сценарий во встроенном Chromium. Скриншоты, логи темы и Discord в `build/client-both-cef/` |

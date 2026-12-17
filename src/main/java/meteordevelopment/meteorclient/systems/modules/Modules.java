@@ -45,6 +45,7 @@ import net.ccbluex.liquidbounce.features.module.ModuleManager;
 import meteordevelopment.meteorcompat.SettingBridge;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -345,11 +346,27 @@ public class Modules extends System<Modules> {
 
     @Override
     public CompoundTag toTag() {
-        return new CompoundTag();
+        var tag = new CompoundTag();
+        var entries = new ListTag();
+        for (Module module : List.copyOf(getAll())) {
+            if (!module.serialize) continue;
+            var entry = module.toTag();
+            if (entry != null) entries.add(entry);
+        }
+        tag.put("modules", entries);
+        return tag;
     }
 
     @Override
     public Modules fromTag(CompoundTag tag) {
+        // Add-ons can redirect this lookup to migrate renamed modules. Native LB modules
+        // also have aliases in get(String), but belong exclusively to the LB profile.
+        for (var entry : tag.getListOrEmpty("modules")) {
+            if (!(entry instanceof CompoundTag data)) continue;
+            Module module = get(data.getStringOr("name", ""));
+            if (module == null || !module.serialize || moduleInstances.get(module.getClass()) != module) continue;
+            module.fromTag(data);
+        }
         return this;
     }
 }

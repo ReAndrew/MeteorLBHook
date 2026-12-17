@@ -45,10 +45,10 @@ def cef_request(data):
     return response.get('result', {}).get('value')
 
 
-def js(script, *args):
+def js(script, *args, probe=False):
     if cef:
         expression = '(function(){' + script + '}).apply(null,' + json.dumps(args) + ')'
-        return cef_request(expression)
+        return cef_request(('probe:' if probe else '') + expression)
     return request('POST', '/execute/sync', {'script': script, 'args': list(args)})
 
 
@@ -107,7 +107,7 @@ def after_reload():
         signal.unlink()
         request('POST', '/refresh', {})
     time.sleep(.8)
-    wait_for(lambda: js('return !!document.querySelector(".panel .category")'))
+    wait_for(lambda: js('return !!document.querySelector(".panel .category")', probe=True))
 
 
 def walker_queue():
@@ -243,7 +243,7 @@ try:
     if not cef:
         start_firefox()
     wait_for(lambda: Path('clickgui.open').exists(), 120)
-    wait_for(lambda: js('return !!document.querySelector(".panel .category")'))
+    wait_for(lambda: js('return !!document.querySelector(".panel .category")', probe=True))
     print(js('return [...document.querySelectorAll(".panel .category")].map(el => el.textContent)'), flush=True)
     arrange()
     control('Numby Hack', 'expand')

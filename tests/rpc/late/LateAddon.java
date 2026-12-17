@@ -28,7 +28,7 @@ public final class LateAddon extends MeteorAddon {
     @Override public void onInitialize() {
         assert categories == 1;
         starts++;
-        module = new Module(category, "late-test", "Late test module") {};
+        module = new Module(category, "late-test", "Late test module", "old-late-name") {};
         Modules.get().add(module);
         // Deliberately added after registration, like a setting supplied by a command or tab.
         flag = module.settings.getDefaultGroup().add(new BoolSetting.Builder().name("late-flag").defaultValue(false).build());

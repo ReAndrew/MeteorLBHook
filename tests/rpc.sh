@@ -37,4 +37,4 @@ cd "$logdir"
 if grep -E 'MCL (LB|Addon) Error|/ERROR\]|\[stub\]' output.log; then exit 1; fi
 awk -F'Initializing Meteor addon ' 'NF > 1 && seen[$2]++ { print "Repeated initialization of " $2; exit 1 }' output.log
 grep -Fq "MCL Fabric RPC test passed" output.log
-grep -E 'Registered modules|ClickGUI (bound|checked)|MCL Fabric RPC test passed|round trip passed|restoration passed|in-world presence' output.log
+grep -E 'Registered modules|ClickGUI (bound|checked)|MCL Fabric RPC test passed|round trip passed|legacy snapshots passed|restoration passed|in-world presence' output.log

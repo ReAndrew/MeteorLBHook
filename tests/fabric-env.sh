@@ -10,15 +10,18 @@ trap 'rm -rf "$testdir"' EXIT
 mkdir -p "$testdir"/{launcher,probe,mods}
 cp build/meteor-compat.jar "$refs"/fabric/*.jar "$refs"/deps/LiquidBounce.jar "$testdir/mods/"
 if [[ "$mode" != vanilla ]]; then
-    (cd "$refs/addons" && sha256sum --check --quiet SHA256SUMS)
+    # Verify the executable fixtures against the repository pins before staging them
+    # in the disposable test profile. Never run other JARs from the test folder.
+    awk '$2 ~ /^MODS_TO_CHECK\/(Numby-Hack|meteorist)-/ { print $1 "  " $2 }' .github/ci/fixtures.lock |
+        sha256sum --check --quiet
 fi
 if [[ "$mode" == numby || "$mode" == both ]]; then
-    cp "$refs"/addons/Numby-Hack-2.9.1.jar "$testdir/mods/"
+    cp MODS_TO_CHECK/Numby-Hack-2.9.1.jar "$testdir/mods/"
 fi
 if [[ "$mode" == meteorist || "$mode" == both ]]; then
-    cp "$refs"/addons/meteorist-26.3-2.jar "$testdir/mods/"
+    cp MODS_TO_CHECK/meteorist-26.3-2.jar "$testdir/mods/"
 elif [[ "$mode" == meteorist-old ]]; then
-    cp libs/test-addons/meteorist-26.3-1.jar "$testdir/mods/"
+    cp MODS_TO_CHECK/meteorist-26.3-1.jar "$testdir/mods/"
 fi
 cp=launcher
 for f in "$refs"/deps/*.jar; do

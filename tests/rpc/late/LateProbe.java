@@ -9,6 +9,8 @@ import net.ccbluex.liquidbounce.features.global.GlobalManager;
 import net.ccbluex.liquidbounce.features.module.ModuleCategories;
 import net.ccbluex.liquidbounce.features.module.ModuleManager;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import test.late.LateAddon;
 
 import java.util.ArrayList;
@@ -54,8 +56,43 @@ public final class LateProbe {
             if (pass == 0) flag.set(true);
             else reset.set(true);
             assert late.flag.get() == (pass == 0) && flag.get().equals(late.flag.get());
+            if (pass == 1) checkSettingsImport(late, flag);
         }
         System.out.println("Late Fabric provider round trip passed");
     }
 
+    private static void checkSettingsImport(LateAddon addon, Value<Boolean> flag) {
+        var modules = Modules.get();
+        var defaults = addon.module.toTag();
+        flag.set(true);
+        var exported = modules.toTag().getListOrEmpty("modules");
+        var data = exported.stream().map(CompoundTag.class::cast)
+                .filter(tag -> addon.module.name.equals(tag.getStringOr("name", ""))).findFirst().orElseThrow();
+        assert !data.getCompoundOrEmpty("settings").getListOrEmpty("groups").isEmpty();
+        var legacy = new CompoundTag();
+        legacy.put(addon.flag.name, addon.flag.toTag());
+        addon.module.fromTag(defaults);
+        assert !flag.get();
+
+        var incoming = new CompoundTag();
+        var entries = new ListTag();
+        incoming.put("modules", entries);
+        entries.add(new CompoundTag());
+        data.putString("name", "unknown-module");
+        entries.add(data);
+        modules.fromTag(incoming);
+        assert !flag.get();
+        data.putString("name", "old-late-name");
+        addon.module.serialize = false;
+        modules.fromTag(incoming);
+        assert !flag.get() && modules.toTag().getListOrEmpty("modules").size() == exported.size() - 1;
+        addon.module.serialize = true;
+        modules.fromTag(incoming);
+        assert flag.get() && addon.flag.get();
+        addon.flag.reset();
+        addon.module.fromTag(legacy);
+        assert flag.get() && addon.flag.get();
+        addon.flag.reset();
+        System.out.println("Meteor module settings, renamed modules and legacy snapshots passed");
+    }
 }

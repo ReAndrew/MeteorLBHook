@@ -2,12 +2,12 @@
 
 MCL загружает Fabric-аддоны с точкой входа `meteor`, регистрирует их модули в LiquidBounce и передаёт им события игры через Orbit. В Fabric слой занимает идентификатор `meteor-client` версии `26.3.2`.
 
-[Скачать MCL test7](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test7) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
+[Скачать MCL test8](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test8) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
 
 ## Установка
 
 1. Подготовьте профиль Minecraft 26.3 с Java 25, Fabric Loader от 0.19.5 и LiquidBounce от 0.43.1. В тестовом профиле использовались Loader 0.20.1, Fabric API 0.169.4+26.3 и Fabric Language Kotlin 1.14.1.
-2. Скопируйте **один** JAR в `mods/` рядом с LiquidBounce. Подойдёт [сборка test7](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test7) или собственная сборка `build/meteor-compat.jar`. Уберите из этого профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric.
+2. Скопируйте **один** JAR в `mods/` рядом с LiquidBounce. Подойдёт [сборка test8](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test8) или собственная сборка `build/meteor-compat.jar`. Уберите из этого профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric.
 3. Добавьте доверенные аддоны под эту версию игры и их зависимости. Аддоны исполняются как обычные моды с правами клиента. Тестовые JAR и папка `refs` для установки слоя не нужны.
 
 ### Подключение через Hotwire
@@ -50,6 +50,16 @@ LB сохраняет параметры одного элемента кажд�
 
 ## Что проверено
 
+В test8 исправлен запуск Wayclef 0.9.0-beta.7. Оба перенаправления из его миксинов применились. Проверены импорт настроек по старому имени `soprano-navigation`, модуль `wayclef-navigation` и команда `wayclef`. Камерой управляет FreeCam из LB. Проверка не затрагивала навигацию в мире.
+
+### Набор для проверки
+
+Команда `python3 .github/ci/fetch.py --addons-only` загружает десять оригинальных JAR в `MODS_TO_CHECK/` и проверяет их SHA-256. Это девять разных аддонов. **Две версии Meteorist нужно проверять по очереди.** Для Dino Printer дополнительно нужны [Litematica 0.29.2](https://modrinth.com/mod/litematica/version/wY6SgUwn) и [MaLiLib 0.30.3](https://modrinth.com/mod/malilib/version/231JjEDd). Зависимости Dino Printer в набор не входят.
+
+После сборки `bash tests/addons.sh folder` проверяет байткод всех JAR в этой папке без их запуска. Результаты находятся в `build/folder/`. Проверяются ссылки на API, селекторы миксинов, прямые вызовы заглушек и источники событий. Проверка в Actions использует только закреплённые в репозитории версии. Полный запуск игры и тесты Hotwire выполняются отдельно.
+
+### Профили LiquidBounce
+
 Тестовая версия LiquidBounce — `0.43.1+26.3`, официальный снимок сборки № 68. SHA-256 файла `../refs/deps/LiquidBounce.jar` — `5d9182ddc91e29f0ce1f4b66f4e777fb562dbf63fb9367db9d99ded8489a95ba`. Исходники LB для сверки темы лежат в `../refs/LiquidBounce`, коммит `43a2a7e8e`. Файлы игрового профиля не используются тестами.
 
 | Набор Fabric | Модули | Настройки модулей | Элементы ClickGUI |
@@ -89,7 +99,7 @@ LB сохраняет параметры одного элемента кажд�
 
 ## GitHub Actions
 
-При каждом push, pull request и запуске из вкладки Actions [проверка MCL](.github/workflows/ci.yml) собирает мод на Java 25, проверяет API, виджеты, уведомления, совместимость Numby и Meteorist и запускает пять изолированных профилей Fabric. В артефакте `MCL-26.3-<номер>` лежат проверенный JAR и его SHA-256.
+При каждом push, pull request и запуске из вкладки Actions [проверка MCL](.github/workflows/ci.yml) собирает мод на Java 25, проверяет API, виджеты, уведомления, совместимость десяти JAR из [списка версий](.github/ci/fixtures.lock) и запускает пять изолированных профилей Fabric с Numby и двумя версиями Meteorist. В артефакте `MCL-26.3-<номер>` лежат проверенный JAR и его SHA-256.
 
 Чтобы отключить этап, добавьте в коммит пустой файл с точным именем в корне репозитория рядом с `build.sh`. Для включения удалите его из следующего коммита.
 

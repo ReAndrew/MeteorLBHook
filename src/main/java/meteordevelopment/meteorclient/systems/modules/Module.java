@@ -217,20 +217,20 @@ public abstract class Module extends ClientModule implements Comparable<Module>,
     public CompoundTag toTag() {
         CompoundTag tag = new CompoundTag();
         tag.putString("name", name);
-        for (SettingGroup group : settings) {
-            for (Setting<?> setting : group) {
-                if (!setting.wasChanged()) continue;
-                tag.put(setting.name, setting.toTag());
-            }
-        }
+        tag.put("settings", settings.toTag());
         return tag;
     }
 
     @Override
     public Module fromTag(CompoundTag tag) {
+        // Older MCL snapshots put changed settings directly under their names.
+        if (tag.get("settings") instanceof CompoundTag grouped && (grouped.isEmpty() || grouped.contains("groups"))) {
+            settings.fromTag(grouped);
+            return this;
+        }
         for (SettingGroup group : settings) {
             for (Setting<?> setting : group) {
-                if (tag.contains(setting.name)) setting.fromTag(tag.getCompound(setting.name).orElseGet(CompoundTag::new));
+                tag.getCompound(setting.name).ifPresent(setting::fromTag);
             }
         }
         return this;
