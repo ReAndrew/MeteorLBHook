@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "meteordevelopment.meteorcompat.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyMappingMixin", "MinecraftMixin", "MinecraftInteraction",
+    "GameModeAccessor", "GameModeMixin", "CameraMixin", "ChatScreenMixin",
+    "ItemStackMixin", "ClientTooltipComponentMixin", "SoundEngineMixin",
+    "ContainerScreenMixin", "ContainerUpdateMixin", "ConnectionMixin",
+    "EntityMixin", "LivingEntityMixin", "LocalPlayerMixin", "AbstractBoatMixin",
+    "EntityRenderStateMixin", "ClientLevelMixin",
+    "RichPresenceAccessor", "DiscordActivityMixin", "OrbitMixin",
+    "ShaderManagerConfigsMixin", "GuiRendererMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

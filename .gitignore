@@ -1,0 +1,9 @@
+build/
+.gradle/
+logs/
+libs/test-addons/
+playtest/
+*.log
+*.pyc
+__pycache__/
+.idea/

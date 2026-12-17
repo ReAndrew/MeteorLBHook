@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "meteor-client",
+  "version": "${version}",
+  "name": "Meteor Compat",
+  "description": "Runs unmodified Meteor Client addons inside LiquidBounce.",
+  "authors": ["AC2LB"],
+  "license": "GPL-3.0-or-later",
+  "environment": "client",
+  "accessWidener": "meteor-compat.classtweaker",
+  "mixins": ["meteor-compat.mixins.json"],
+  "entrypoints": {
+    "liquidbounce": ["meteordevelopment.meteorcompat.MeteorCompatAddon"]
+  },
+  "depends": {
+    "minecraft": "~26.3",
+    "fabricloader": ">=0.19.5",
+    "liquidbounce": ">=0.43.1"
+  },
+  "jars": [
+    { "file": "META-INF/jars/starscript-0.2.5.jar" }
+  ],
+  "custom": {
+    "meteor-client:build_number": "2",
+    "meteor-client:commit": "shim",
+    "modmenu": { "parent": "liquidbounce" }
+  }
+}
