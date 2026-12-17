@@ -1,6 +1,10 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+case "${1:-}" in
+    ""|--skip-tests) ;;
+    *) echo "Usage: bash build.sh [--skip-tests]" >&2; exit 2 ;;
+esac
 deps="../refs/deps/*:libs/*"
 mkdir -p build
 out=$(mktemp -d build/classes.XXXXXX)
@@ -19,6 +23,11 @@ pkg=meteordevelopment/meteorcompat
 mkdir -p "$out/tests/$pkg"
 mv "$out/main/$pkg/Smoke.class" "$out/tests/$pkg/"
 jar --create --file "$out/meteor-compat.jar" --date=2026-01-01T00:00:00Z -C "$out/main" .
+if [[ ${1:-} == --skip-tests ]]; then
+    mv "$out/meteor-compat.jar" build/meteor-compat.jar
+    sha256sum build/meteor-compat.jar
+    exit 0
+fi
 cp="$out/tests:$out/meteor-compat.jar:$deps"
 javac --release 25 -g -proc:none -cp "$cp" -d "$out/tests" tests/{Check,LinkCheck,Notifications,Widgets}.java
 java -ea -cp "$cp:../refs/baritone-api-fabric-1.20.0.jar" meteordevelopment.meteorcompat.Smoke "$out/meteor-compat.jar" >build/smoke.log

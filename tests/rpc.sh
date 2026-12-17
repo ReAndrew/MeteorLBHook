@@ -7,12 +7,12 @@ source tests/fabric-env.sh
 javac -proc:none -cp "$refs/deps/*" -d "$testdir/launcher" tests/rpc/KnotCheck.java
 javac -proc:none -cp "build/meteor-compat.jar:$refs/deps/*:libs/*" -d "$testdir/probe" tests/AddonVersions.java tests/rpc/RpcProbe.java
 cd "$testdir"
-cp "$refs/rpc/older-config-fields.json" legacy-fields.json
+cp "$logdir/../../tests/rpc/older-config-fields.json" legacy-fields.json
 theme="$refs/LiquidBounce/src-theme/src/routes/clickgui/setting/common/GenericSetting.svelte"
 grep -oE 'setting.valueType === "[A-Z0-9_]+"' "$theme" | cut -d '"' -f 2 | sort -u > theme-types.txt
 test -s theme-types.txt
 timeout 65 bwrap --unshare-all --hostname localhost --ro-bind "$testdir/hosts" /etc/hosts --die-with-parent --clearenv \
-    --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib /lib64 --symlink usr/bin /bin \
+    --ro-bind /usr /usr --symlink usr/lib /lib --ro-bind /lib64 /lib64 --symlink usr/bin /bin \
     --dev /dev --proc /proc --tmpfs /tmp --ro-bind "$jdk" /jdk --ro-bind "$refs/deps" /deps \
     --bind "$testdir" /test --chdir /test --setenv HOME /test --setenv LANG C.UTF-8 \
     --setenv LB_DISCORD_SKIP true /jdk/bin/java -ea -Dliquidbounce.folder=/test/LiquidBounce -Djava.awt.headless=true -Duser.home=/test \

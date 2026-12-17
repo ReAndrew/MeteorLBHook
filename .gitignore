@@ -7,3 +7,5 @@ playtest/
 *.pyc
 __pycache__/
 .idea/
+
+/MODS_TO_CHECK/

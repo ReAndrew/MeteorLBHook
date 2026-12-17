@@ -1,0 +1,14 @@
+{
+  "file": "settings.json",
+  "name": "RichPresence",
+  "fields": [
+    "Enabled",
+    "ActivityType",
+    "StatusDisplayType",
+    "Separator",
+    "DetailsParts",
+    "StateParts",
+    "LargeImage",
+    "SmallImage"
+  ]
+}
