@@ -16,8 +16,26 @@ public final class PathManagers {
     private static final Walk WALK = new Walk();
 
     private PathManagers() {}
-    public static void init() {}
-    public static IPathManager get() { return WALK; }
+    private static IPathManager provider;
+
+    public static void init() { get(); }
+
+    public static synchronized IPathManager get() {
+        if (provider == null && BaritoneUtils.IS_AVAILABLE) {
+            try { provider = new BaritonePathManager(); }
+            catch (LinkageError | RuntimeException failure) {
+                BaritoneUtils.IS_AVAILABLE = false;
+                meteordevelopment.meteorcompat.BugNotifier.report("Baritone API", failure);
+            }
+        }
+        return provider != null ? provider : WALK;
+    }
+
+    /** Never cancel the user's own Baritone task when MCL unloads. */
+    public static void disconnect() {
+        WALK.stop();
+        if (provider != null) provider.resume();
+    }
 
     /** AutoWalk owns navigation. A manual destination or mode change hands control back to LB. */
     private static final class Walk extends NopPathManager {

@@ -40,6 +40,7 @@ dependencies {
     compileOnly(libraries)
     compileOnly(api)
     compileOnly(files(hotwireApi))
+    compileOnly(files("../refs/baritone-api-fabric-1.20.0.jar"))
     compileOnly(files(orbit, starScript))
 }
 
@@ -99,7 +100,10 @@ checks.forEach { (taskName, entry) ->
             classpath += sourceSets.main.get().output + files("../refs/baritone-api-fabric-1.20.0.jar", hotwireApi)
             systemProperty("mcl.strictSmoke", "true")
         }
-        if (taskName == "checkLinks") systemProperty("mcl.checkClient", "true")
+        if (taskName == "checkLinks") {
+            classpath += files("../refs/baritone-api-fabric-1.20.0.jar")
+            systemProperty("mcl.checkClient", "true")
+        }
         if (taskName in setOf("smoke", "checkApi", "checkLinks")) args(jarFile.get().asFile)
     }
     tasks.check { dependsOn(verify) }

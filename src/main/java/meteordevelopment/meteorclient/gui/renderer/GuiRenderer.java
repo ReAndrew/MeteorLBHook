@@ -152,7 +152,7 @@ public class GuiRenderer {
     }
     public void rotatedQuad(double x, double y, double w, double h, double rotation, GuiTexture icon, Color color) {
         if (graphics == null || icon == null) return;
-        var image = icon.resource == null ? TEXTURE : Minecraft.getInstance().getTextureManager().getTexture(icon.resource);
+        var image = icon.resource == null ? (icon.atlas() == null ? TEXTURE : icon.atlas()) : Minecraft.getInstance().getTextureManager().getTexture(icon.resource);
         var region = icon.get(w, h);
         if (image == null || region == null) return;
         r.render();

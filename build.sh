@@ -12,7 +12,7 @@ trap 'rm -rf "$out"' EXIT
 mkdir "$out/main" "$out/tests"
 find src/main/java -name '*.java' -print | LC_ALL=C sort > "$out/sources"
 java -cp "$deps" tools/CompileAccess.java src/main/resources/meteor-compat.classtweaker "$out/access"
-javac --release 25 -g -proc:none -cp "$out/access:$deps:libs/meteor-classes" -d "$out/main" @"$out/sources"
+javac --release 25 -g -proc:none -cp "$out/access:$deps:libs/meteor-classes:../refs/baritone-api-fabric-1.20.0.jar" -d "$out/main" @"$out/sources"
 java -cp "$deps" tools/LegacyApi.java "$out/main" "$out/main"
 cp -rn libs/meteor-classes/* "$out/main/"
 cp -r src/main/resources/* "$out/main/"
@@ -39,7 +39,7 @@ java -ea -cp "$cp" Widgets >build/widgets.log 2>&1 || { cat build/widgets.log; e
 tail -n 1 build/widgets.log
 java -ea -cp "$cp" Check "$out/meteor-compat.jar" >build/coverage.log
 head -n 1 build/coverage.log
-java -Dmcl.checkClient=true -ea -cp "$cp" LinkCheck "$out/meteor-compat.jar" >build/api-self.log || { cat build/api-self.log; exit 1; }
+java -Dmcl.checkClient=true -ea -cp "$cp:../refs/baritone-api-fabric-1.20.0.jar" LinkCheck "$out/meteor-compat.jar" >build/api-self.log || { cat build/api-self.log; exit 1; }
 cat build/api-self.log
 mv "$out/meteor-compat.jar" build/meteor-compat.jar
 sha256sum build/meteor-compat.jar

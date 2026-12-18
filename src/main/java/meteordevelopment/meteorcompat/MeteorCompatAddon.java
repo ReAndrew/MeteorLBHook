@@ -125,7 +125,7 @@ public final class MeteorCompatAddon extends LiquidBounceAddon {
         WindowBridge.close();
         ChatBridge.shutdown();
         meteordevelopment.meteorclient.systems.accounts.AccountCache.closeTextures();
-        try { meteordevelopment.meteorclient.pathing.PathManagers.get().stop(); }
+        try { meteordevelopment.meteorclient.pathing.PathManagers.disconnect(); }
         catch (Exception | LinkageError failure) { BugNotifier.lb("AutoWalk", failure); }
         PresenceBridge.shutdown();
     }

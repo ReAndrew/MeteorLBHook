@@ -42,7 +42,8 @@ final class LinkCheck {
         return owner.startsWith("meteordevelopment/meteorclient/")
                 || owner.startsWith("meteordevelopment/discordipc/")
                 || (Boolean.getBoolean("mcl.checkClient") && (owner.startsWith("net/minecraft/")
-                    || owner.startsWith("net/ccbluex/") || owner.startsWith("com/mojang/")));
+                    || owner.startsWith("net/ccbluex/") || owner.startsWith("com/mojang/")
+                    || owner.startsWith("baritone/api/")));
     }
 
     private void type(String name) {

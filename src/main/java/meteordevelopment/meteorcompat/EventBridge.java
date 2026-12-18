@@ -79,6 +79,7 @@ public final class EventBridge implements EventListener {
             }
             if (mc.player != null) BugNotifier.tick();
             tickStarted = true;
+            meteordevelopment.meteorclient.utils.player.Rotations.syncFromLB();
             bus.post(new TickEvent.Pre());
 
             Modules.get().refreshBuiltins();
@@ -163,7 +164,7 @@ public final class EventBridge implements EventListener {
                 EChestMemory.clear();
                 bus.post(new GameLeftEvent());
                 Modules.get().worldChanged(false);
-                meteordevelopment.meteorclient.pathing.PathManagers.get().stop();
+                meteordevelopment.meteorclient.pathing.PathManagers.disconnect();
             }
         });
 

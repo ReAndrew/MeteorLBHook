@@ -12,6 +12,8 @@ import net.minecraft.resources.Identifier;
 public class GuiTexture {
     private final List<TextureRegion> regions = new ArrayList<>(2);
     public final Identifier resource;
+    meteordevelopment.meteorclient.renderer.Texture atlas;
+    public meteordevelopment.meteorclient.renderer.Texture atlas() { return atlas; }
 
     public GuiTexture() { resource = null; }
 

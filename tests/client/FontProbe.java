@@ -11,6 +11,18 @@ import java.util.ArrayList;
 
 final class FontProbe {
     static void check() {
+        var packer = new meteordevelopment.meteorclient.gui.renderer.packer.TexturePacker();
+        var id = net.minecraft.resources.Identifier.withDefaultNamespace("textures/block/stone.png");
+        var left = packer.add(id);
+        var right = packer.add(id);
+        try (var texture = packer.pack()) {
+            if (left.atlas() != texture || right.atlas() != texture || left.get(16, 16).x2 != 0.5
+                    || right.get(16, 16).x1 != 0.5 || right.get(16, 16).x2 != 1)
+                throw new AssertionError("GUI atlas coordinates");
+        }
+        var script = new meteordevelopment.meteorclient.gui.utils.StarscriptTextBoxRenderer();
+        if (script.getCompletions("{mc_v", 5).stream().noneMatch(t -> t.contains("mc_version")))
+            throw new AssertionError("Starscript completion " + script.getCompletions("{mc_v", 5));
         var paths = FontUtils.getSearchPaths();
         for (var dir : FontUtils.getUFontDirs()) if (!paths.contains(dir.getAbsolutePath())) throw new AssertionError("user font paths");
         for (var dir : FontUtils.getSFontDirs()) if (!paths.contains(dir.getAbsolutePath())) throw new AssertionError("system font paths");

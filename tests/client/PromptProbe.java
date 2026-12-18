@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.GuiThemes;
 import meteordevelopment.meteorclient.utils.render.prompts.OkPrompt;
+import meteordevelopment.meteorclient.systems.accounts.MicrosoftLogin;
 import meteordevelopment.meteorclient.utils.render.prompts.YesNoPrompt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -39,6 +40,14 @@ final class PromptProbe {
         int[] calls = new int[3];
         try {
             gui.setScreen(parent);
+            int[] replies = {0};
+            MicrosoftLogin.getRefreshToken(token -> {
+                if (token != null) throw new AssertionError("Unexpected credential");
+                replies[0]++;
+            });
+            if (!(gui.screen() instanceof ConfirmScreen) || replies[0] != 1) throw new AssertionError("Sign-in confirmation");
+            MicrosoftLogin.cancelLogin();
+            if (gui.screen() != parent) throw new AssertionError("Sign-in cancellation");
             var ok = OkPrompt.create().title("OK").message("Line %d", 1).id(id).onOk(() -> calls[0]++);
             if (!ok.show()) throw new AssertionError("Initial OK prompt");
             var first = form(gui.screen(), true, CommonComponents.GUI_OK);

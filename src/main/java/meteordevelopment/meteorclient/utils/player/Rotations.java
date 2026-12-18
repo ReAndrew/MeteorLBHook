@@ -1,7 +1,9 @@
 package meteordevelopment.meteorclient.utils.player;
 
 import meteordevelopment.meteorclient.MeteorClient;
-import meteordevelopment.meteorclient.systems.modules.Modules;
+import meteordevelopment.meteorclient.utils.Utils;
+import net.ccbluex.liquidbounce.event.EventListener;
+import net.ccbluex.liquidbounce.utils.aiming.RotationManager;
 import meteordevelopment.meteorclient.utils.entity.Target;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -14,18 +16,55 @@ public class Rotations {
     public static int rotationTimer;
     public static boolean rotating;
 
-    public static void init() {}
+    // Older add-ons target this nested class. Keep the ABI and let LB own packet timing.
+    private static class Rotation {
+        public double yaw, pitch;
+        public int priority;
+        public boolean clientSide;
+        public Runnable callback;
 
-    /**
-     * Hands the request to LiquidBounce's RotationManager on behalf of the first active Meteor module
-     * (Meteor code does not name an owner). Without an active module the callback just runs.
-     */
+        public void set(double yaw, double pitch, int priority, boolean clientSide, Runnable callback) {
+            this.yaw = yaw;
+            this.pitch = pitch;
+            this.priority = priority;
+            this.clientSide = clientSide;
+            this.callback = callback;
+        }
+
+        public void sendPacket() {
+            Runnable action = callback;
+            callback = null;
+            rotate(yaw, pitch, priority, clientSide, action);
+        }
+
+        public void runCallback() {
+            Runnable action = callback;
+            callback = null;
+            if (action != null) action.run();
+        }
+    }
+
+    public static void init() { rotationTimer = 0; rotating = false; }
+
+    public static void syncFromLB() {
+        if (MeteorClient.mc.player == null) { init(); return; }
+        var manager = RotationManager.INSTANCE;
+        var rotation = manager.getServerRotation();
+        serverYaw = rotation.yaw();
+        serverPitch = rotation.pitch();
+        rotating = manager.getActiveRotationTarget() != null;
+        if (rotating) rotationTimer = 0;
+        else if (rotationTimer < Integer.MAX_VALUE) rotationTimer++;
+    }
+
+    // Meteor requests carry no module identity. Do not attribute them to an unrelated active module.
+    private static final EventListener OWNER = new EventListener() {
+        @Override public boolean getRunning() { return Utils.canUpdate(); }
+        @Override public String getDebugName() { return "MCL Rotations"; }
+    };
+
     public static void rotate(double yaw, double pitch, int priority, boolean clientSide, Runnable callback) {
-        serverYaw = (float) yaw;
-        serverPitch = (float) pitch;
-        net.ccbluex.liquidbounce.features.module.ClientModule provider = null;
-        for (var m : Modules.get().getActive()) { provider = m; break; }
-        if (provider == null) {
+        if (!Utils.canUpdate()) {
             if (callback != null) callback.run();
             return;
         }
@@ -37,7 +76,7 @@ public class Rotations {
                 clientSide ? net.ccbluex.liquidbounce.utils.aiming.features.MovementCorrection.CHANGE_LOOK
                         : net.ccbluex.liquidbounce.utils.aiming.features.MovementCorrection.SILENT,
                 action);
-        net.ccbluex.liquidbounce.utils.aiming.RotationManager.INSTANCE.setRotationTarget(target, priority, provider);
+        RotationManager.INSTANCE.setRotationTarget(target, priority, OWNER);
     }
 
     public static void rotate(double yaw, double pitch, int priority, Runnable callback) {
@@ -83,5 +122,10 @@ public class Rotations {
 
     public static double getPitch(Entity entity) { return getPitch(entity, Target.Body); }
 
-    public static void setCamRotation(double yaw, double pitch) {}
+    public static void setCamRotation(double yaw, double pitch) {
+        var player = MeteorClient.mc.player;
+        if (player == null) return;
+        player.setYRot((float) yaw);
+        player.setXRot(Mth.clamp((float) pitch, -90f, 90f));
+    }
 }

@@ -1,5 +1,9 @@
 package meteordevelopment.meteorclient.systems.hud;
 
+import meteordevelopment.meteorclient.renderer.MeshBuilder;
+import meteordevelopment.meteorclient.renderer.MeteorRenderPipelines;
+import meteordevelopment.meteorclient.renderer.text.Font;
+
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.renderer.Renderer2D;
 import meteordevelopment.meteorclient.utils.render.color.Color;
@@ -141,5 +145,27 @@ public class HudRenderer {
     public void item(ItemStack s, int x, int y, float scale, boolean overlay, String countOverride) {
         if (graphics == null || s == null) return;
         meteordevelopment.meteorclient.utils.render.RenderUtils.drawItem(graphics, s, x, y, scale, overlay, countOverride, false);
+    }
+
+    // Meteor Client (GPL-3.0), retained for add-ons targeting the nested font cache.
+    private static class FontHolder {
+        public final Font font;
+        public boolean visited;
+
+        private MeshBuilder mesh;
+
+        public FontHolder(Font font) {
+            this.font = font;
+        }
+
+        public MeshBuilder getMesh() {
+            if (mesh == null) mesh = new MeshBuilder(MeteorRenderPipelines.UI_TEXT);
+            if (!mesh.isBuilding()) mesh.begin();
+            return mesh;
+        }
+
+        public void destroy() {
+            font.texture.close();
+        }
     }
 }

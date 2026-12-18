@@ -2,6 +2,9 @@ package meteordevelopment.meteorclient.utils.render.prompts;
 
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import meteordevelopment.meteorclient.gui.GuiTheme;
+import meteordevelopment.meteorclient.gui.WindowScreen;
+import meteordevelopment.meteorclient.gui.widgets.containers.WHorizontalList;
+import meteordevelopment.meteorclient.gui.widgets.pressable.WCheckbox;
 import meteordevelopment.meteorcompat.BugNotifier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
@@ -118,6 +121,27 @@ public abstract class Prompt<T> {
             @Override public void onClose() { callback.accept(false); }
         };
         return response.screen;
+    }
+
+    /** Direct requests for the legacy screen use the same native dialog as show(). */
+    public class PromptScreen extends WindowScreen {
+        protected WCheckbox dontShowAgainCheckbox;
+        protected WHorizontalList list;
+
+        public PromptScreen(GuiTheme theme) {
+            super(theme, Prompt.this.title);
+            parent = Prompt.this.parent;
+        }
+
+        @Override public void initWidgets() {
+            if (minecraft != null && minecraft.gui.screen() == this) {
+                if (!Prompt.this.show()) Prompt.this.close();
+            } else {
+                for (var message : messages) add(theme.label(message)).expandX();
+                list = add(theme.horizontalList()).expandX().widget();
+                list.add(theme.button("Open")).widget().action = Prompt.this::show;
+            }
+        }
     }
 
     public boolean show() {
