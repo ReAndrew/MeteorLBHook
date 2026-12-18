@@ -62,6 +62,8 @@ class Check {
             var meta = JsonParser.parseReader(new InputStreamReader(jar.getInputStream(jar.getJarEntry("fabric.mod.json")))).getAsJsonObject();
             assert meta.get("version").getAsString().equals("26.3.2");
             assert meta.get("id").getAsString().equals("meteor-client");
+            for (String file : List.of("LICENSE", "META-INF/LICENSE-Orbit-Starscript.txt", "META-INF/MCL.md"))
+                assert jar.getJarEntry(file) != null && jar.getJarEntry(file).getSize() > 0 : file;
             assert jar.getJarEntry(meta.get("accessWidener").getAsString()) != null;
             assert jar.stream().noneMatch(entry -> entry.getName().startsWith("net/ccbluex/")
                     || entry.getName().startsWith("net/minecraft/")

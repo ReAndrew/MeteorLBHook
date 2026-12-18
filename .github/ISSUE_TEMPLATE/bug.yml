@@ -1,0 +1,35 @@
+name: MCL bug or add-on incompatibility
+description: Report a crash, a broken feature or a Meteor add-on that fails to load.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please [search existing issues](https://github.com/ReAndrew/MeteorLBHook/issues) first. English and Russian are welcome.
+        This report is public. Remove tokens, cookies, account details, IP addresses and personal paths from logs and screenshots.
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions and installation
+      description: Include the add-on name and version, even if it only fails with Hotwire.
+      value: |
+        MCL:
+        LiquidBounce:
+        Minecraft:
+        Fabric Loader:
+        Add-ons:
+        Installation (Marketplace, mods folder or Hotwire):
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: List the steps, what you expected and what happened instead. Include any MCL notification.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log excerpt
+      description: Paste only the cleaned stack trace from logs/latest.log or the crash report, including any “Caused by” lines.
+      render: text

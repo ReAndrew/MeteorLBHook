@@ -2,12 +2,14 @@
 
 MCL загружает Fabric-аддоны с точкой входа `meteor`, регистрирует их модули в LiquidBounce и передаёт им события игры через Orbit. В Fabric слой занимает идентификатор `meteor-client` версии `26.3.2`.
 
-[Скачать MCL test8](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test8) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
+[Скачать MCL](https://github.com/ReAndrew/MeteorLBHook/releases/latest) · [English guide](src/main/resources/META-INF/MCL.md) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
+
+**Нашли баг или несовместимый аддон?** [Создайте Issue](https://github.com/ReAndrew/MeteorLBHook/issues/new?template=bug.yml). Укажите версии и шаги воспроизведения. Из фрагмента лога удалите токены, личные данные и IP-адреса. Можно писать по-русски.
 
 ## Установка
 
 1. Подготовьте профиль Minecraft 26.3 с Java 25, Fabric Loader от 0.19.5 и LiquidBounce от 0.43.1. В тестовом профиле использовались Loader 0.20.1, Fabric API 0.169.4+26.3 и Fabric Language Kotlin 1.14.1.
-2. Скопируйте **один** JAR в `mods/` рядом с LiquidBounce. Подойдёт [сборка test8](https://github.com/ReAndrew/MeteorLBHook/releases/tag/test8) или собственная сборка `build/meteor-compat.jar`. Уберите из этого профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric.
+2. Уберите из профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric. Скопируйте **один** JAR из [релиза](https://github.com/ReAndrew/MeteorLBHook/releases/latest) в `mods/` рядом с LiquidBounce. После одобрения в [каталоге LB](https://liquidbounce.net/resources?type=Addon) можно установить MCL командой `.marketplace subscribe 964`. При подписке уберите из `mods/` вручную установленный MCL.
 3. Добавьте доверенные аддоны под эту версию игры и их зависимости. Аддоны исполняются как обычные моды с правами клиента. Тестовые JAR и папка `refs` для установки слоя не нужны.
 
 ### Подключение через Hotwire
@@ -152,4 +154,4 @@ bash tests/client.sh both cef hontun-gui
 
 ## Лицензия
 
-Основа слоя — AC2LB и код Meteor Client под GPL-3.0-or-later. См. `LICENSE`. Orbit 0.2.4 и Starscript 0.2.5 распространяются под MIT.
+В основе слоя лежат AC2LB и [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) под [GPL-3.0-or-later](LICENSE). Orbit 0.2.4 и Starscript 0.2.5 распространяются под [MIT](src/main/resources/META-INF/LICENSE-Orbit-Starscript.txt). В разработке, проверке и сборке участвовал OpenAI Codex (GPT-6).
