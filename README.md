@@ -1,124 +1,124 @@
-# MCL — слой совместимости Meteor для LiquidBounce
+# MCL — a Meteor compatibility layer for LiquidBounce
 
-MCL загружает Fabric-аддоны с точкой входа `meteor`, регистрирует их модули в LiquidBounce и передаёт им события игры через Orbit. В Fabric слой занимает идентификатор `meteor-client` версии `26.3.2`.
+MCL loads Fabric addons with the `meteor` entrypoint, registers their modules in LiquidBounce and passes game events to them through Orbit. In Fabric, the layer takes the identifier `meteor-client`, version `26.3.2`.
 
-[Скачать MCL](https://github.com/ReAndrew/MeteorLBHook/releases/latest) · [English guide](src/main/resources/META-INF/MCL.md) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Совместимость](TODO.md#проверка-аддонов)
+[Download MCL](https://github.com/ReAndrew/MeteorLBHook/releases/latest) · [English guide](src/main/resources/META-INF/MCL.md) · [GitHub Actions](https://github.com/ReAndrew/MeteorLBHook/actions/workflows/ci.yml) · [Compatibility](TODO.md#проверка-аддонов)
 
-**Нашли баг или несовместимый аддон?** [Создайте Issue](https://github.com/ReAndrew/MeteorLBHook/issues/new?template=bug.yml). Укажите версии и шаги воспроизведения. Из фрагмента лога удалите токены, личные данные и IP-адреса. Можно писать по-русски.
+**Found a bug or an incompatible addon?** [Create an Issue](https://github.com/ReAndrew/MeteorLBHook/issues/new?template=bug.yml). Include the versions and steps to reproduce. Remove tokens, personal data and IP addresses from log excerpts. You may write in Russian.
 
-## Установка
+## Installation
 
-1. Подготовьте профиль Minecraft 26.3 с Java 25, Fabric Loader от 0.19.5 и LiquidBounce от 0.43.1. В тестовом профиле использовались Loader 0.20.1, Fabric API 0.169.4+26.3 и Fabric Language Kotlin 1.14.1.
-2. Уберите из профиля оригинальный Meteor Client и предыдущие версии MCL. У них один идентификатор Fabric. Скопируйте **один** JAR из [релиза](https://github.com/ReAndrew/MeteorLBHook/releases/latest) в `mods/` рядом с LiquidBounce. После одобрения в [каталоге LB](https://liquidbounce.net/resources?type=Addon) можно установить MCL командой `.marketplace subscribe 964`. При подписке уберите из `mods/` вручную установленный MCL.
-3. Добавьте доверенные аддоны под эту версию игры и их зависимости. Аддоны исполняются как обычные моды с правами клиента. Тестовые JAR и папка `refs` для установки слоя не нужны.
+1. Prepare a Minecraft 26.3 profile with Java 25, Fabric Loader 0.19.5 or newer and LiquidBounce 0.43.1 or newer. The test profile used Loader 0.20.1, Fabric API 0.169.4+26.3 and Fabric Language Kotlin 1.14.1.
+2. Remove the original Meteor Client and previous MCL versions from the profile. They share the same Fabric identifier. Copy **one** JAR from the [release](https://github.com/ReAndrew/MeteorLBHook/releases/latest) into `mods/` next to LiquidBounce. Once it is approved in the [LB catalog](https://liquidbounce.net/resources?type=Addon), you can install MCL with `.marketplace subscribe 964`. When subscribing, remove any manually installed MCL from `mods/`.
+3. Add trusted addons for this game version, along with their dependencies. Addons run as ordinary mods with the client's permissions. The test JARs and the `refs` folder are not needed to install the layer.
 
-### Подключение через Hotwire
+### Connecting through Hotwire
 
-После замены MCL перезапустите клиент один раз. Уже установленные аддоны загрузятся при старте. Если в профиле есть [Hotwire](https://github.com/dearIrene/hotwire-public/blob/main/API.md), через него можно добавлять новые аддоны во время игры. Hotwire устанавливается отдельно.
+After replacing MCL, restart the client once. Already installed addons will load at startup. If the profile has [Hotwire](https://github.com/dearIrene/hotwire-public/blob/main/API.md), you can use it to add new addons while the game is running. Hotwire is installed separately.
 
-Когда Hotwire завершит установку и вернётся в состояние `READY`, MCL зарегистрирует новые точки входа `meteor` и обновит ClickGUI. Если Hotwire отложил установку до следующего запуска, перезапустите клиент. Для удаления аддона или смены его версии также нужен перезапуск. После выключения аддона в Hotwire уже созданные модули могут оставаться активными до выхода.
+When Hotwire finishes installing and returns to the `READY` state, MCL registers the new `meteor` entrypoints and refreshes the ClickGUI. If Hotwire has postponed the installation until the next launch, restart the client. Removing an addon or changing its version also requires a restart. After an addon is disabled in Hotwire, modules it has already created may remain active until you exit.
 
-В отдельном клиенте с Hotwire `0.9.8.2-beta` проверено подключение Meteorist `26.3-2` из главного меню. В MCL появились 38 модулей и три элемента HUD аддона. В пяти профилях Fabric дополнительно проверяется, что повторное обнаружение не создаёт копии модуля, настроек и вкладки.
+Connecting Meteorist `26.3-2` from the main menu was tested in a separate client with Hotwire `0.9.8.2-beta`. 38 modules and three HUD elements from the addon appeared in MCL. Five Fabric profiles additionally check that repeated discovery does not create duplicate modules, settings or tabs.
 
-## Управление
+## Controls
 
-- Откройте ClickGUI LiquidBounce. Категории аддонов появятся рядом с категориями LB. Настройки, бинды, подсказки и конфигурацию отображает и сохраняет LB.
-- В `Render` есть два модуля MCL, оба по умолчанию выключены. `better-tooltips` добавляет подсказки и просмотр контейнеров. Зажмите левый Alt для превью или нажмите среднюю кнопку для штатного окна LB. В творческом режиме по умолчанию сохраняется копирование предмета. `item-highlight` подсвечивает слоты с выбранными предметами.
-- В `Render` появится и `break-indicators`, если аддон добавит ему настройки и обработчик отрисовки. Проверен [отдельный миксин Meteor Plus](playtest/06/reports/break-indicators.log).
-- Бинды модулей синхронизируются с LB. Режим `Hold` соответствует `toggleOnBindRelease` у Meteor. Для полей координат доступна кнопка `Locate`. Она подставляет позицию блока под прицелом или игрока.
-- Вкладки аддонов находятся в `Settings → Meteor Tabs`, включая `Quick Settings` у Numby Hack и [Hontun](playtest/06/reports/cef/clickgui-hontun.png). Виджеты модулей появляются в группе `Meteor Widgets` после входа в мир.
-- Когда аддон открывает отдельное окно, его элементы доступны в `Settings → Meteor / <заголовок>` до закрытия ClickGUI. У окна без заголовка группа называется `Meteor Window`.
-- Окна подтверждения `OkPrompt` и `YesNoPrompt` используют стандартный диалог Minecraft. Если у запроса есть ID, выбор «больше не показывать» действует до конца сеанса.
-- Для отдельной настройки и для `ModuleScreen` MCL создаёт временную панель. Она меняет исходные настройки модуля. Скопированные через буфер обмена значения можно вставить в модуль с тем же именем. При закрытии панель удаляется.
-- Аддоны могут искать модули по алиасам LB. Например, `AutoLogin` и `AutoRegister` открывают доступ к `AutoAccount`. При совпадении имён приоритет у точного имени аддона, поэтому `auto-login` из Meteorist остаётся отдельным модулем.
-- Аккаунты и прокси открываются в AltManager и ProxyManager LB. Аддонам доступны имя, UUID и тип уже загруженного профиля, а также адрес, порт и состояние SOCKS5. Прокси HTTP не отображаются, в API Meteor нет такого типа. Токены и реквизиты прокси остаются у LB. Новые записи аддонов хранятся отдельно в памяти.
-- Если аддон расширяет BetterChat, его настройки появляются в `BetterChat → Meteor`. Эта группа по умолчанию выключена.
-- `NoRender` читает флаги `AntiBlind`. Настройки, добавленные к нему аддоном, появляются в `AntiBlind → Meteor`. `AutoEat` управляет только группой `SmartEat → AutoEat`. Для её работы сам SmartEat должен быть включён.
-- `InventoryTweaks.mouseDragItemMove()` читает состояние штатного ItemScroller. Обработку перетаскивания с Shift выполняет LB.
-- Кнопка аддона выглядит как переключатель. Каждое изменение запускает действие один раз. Для кнопок с пометкой `toggle twice` переключите значение дважды за пять секунд. Действия не сохраняются в конфигурацию.
-- Для Discord включите RichPresence в LB и группу `Settings → RichPresence → Meteor`. Если установлен Numby, выключите `numby-details` для своих строк. Задайте текст в `line-1-messages` и `line-2-messages`. Пустой список оставляет соответствующую строку LB. Подключение к Discord, приложение, кнопки, изображения и время остаются у LB. При отключении группы возвращается текст LB.
-- Команды используют префикс LB. При конфликте добавляется `meteor-`, например `.meteor-clear`.
-- При ошибке аддона Notifier показывает `MCL Addon Error`, при ошибке интеграции с LB — `MCL LB Error`. Пример текста — `ERROR: NullPointerException. check logs`. Подробности в `logs/latest.log`. Одинаковая ошибка подавляется на минуту. Уведомления выводятся после входа в мир.
+- Open the LiquidBounce ClickGUI. Addon categories appear next to the LB categories. LB displays and saves the settings, binds, tooltips and configuration.
+- `Render` contains two MCL modules, both disabled by default. `better-tooltips` adds tooltips and container previews. Hold left Alt for a preview, or press the middle mouse button for the standard LB window. In creative mode, item copying is kept by default. `item-highlight` highlights slots containing selected items.
+- `break-indicators` also appears in `Render` if an addon adds settings and a render handler to it. A [separate Meteor Plus mixin](playtest/06/reports/break-indicators.log) has been tested.
+- Module binds are synchronized with LB. `Hold` mode corresponds to Meteor's `toggleOnBindRelease`. Coordinate fields have a `Locate` button. It fills in the position of the block under the crosshair or of the player.
+- Addon tabs are found in `Settings → Meteor Tabs`, including `Quick Settings` for Numby Hack and [Hontun](playtest/06/reports/cef/clickgui-hontun.png). Module widgets appear in the `Meteor Widgets` group after you join a world.
+- When an addon opens a separate window, its elements are available in `Settings → Meteor / <title>` until the ClickGUI is closed. For a window without a title, the group is called `Meteor Window`.
+- The `OkPrompt` and `YesNoPrompt` confirmation windows use the standard Minecraft dialog. If a prompt has an ID, choosing "don't show again" applies until the end of the session.
+- For an individual setting and for `ModuleScreen`, MCL creates a temporary panel. It changes the module's original settings. Values copied through the clipboard can be pasted into a module with the same name. The panel is deleted when closed.
+- Addons can look up modules by LB aliases. For example, `AutoLogin` and `AutoRegister` give access to `AutoAccount`. When names collide, the addon's exact name takes priority, so `auto-login` from Meteorist remains a separate module.
+- Accounts and proxies are opened in LB's AltManager and ProxyManager. Addons can access the name, UUID and type of an already loaded profile, as well as the address, port and state of SOCKS5. HTTP proxies are not shown, since the Meteor API has no such type. Proxy tokens and credentials stay with LB. New entries created by addons are stored separately in memory.
+- If an addon extends BetterChat, its settings appear in `BetterChat → Meteor`. This group is disabled by default.
+- `NoRender` reads the `AntiBlind` flags. Settings added to it by an addon appear in `AntiBlind → Meteor`. `AutoEat` controls only the `SmartEat → AutoEat` group. For it to work, SmartEat itself must be enabled.
+- `InventoryTweaks.mouseDragItemMove()` reads the state of the standard ItemScroller. LB handles Shift-dragging.
+- An addon button looks like a toggle. Each change triggers the action once. For buttons marked `toggle twice`, switch the value twice within five seconds. Actions are not saved to the configuration.
+- For Discord, enable RichPresence in LB and the `Settings → RichPresence → Meteor` group. If Numby is installed, disable `numby-details` to use your own lines. Set the text in `line-1-messages` and `line-2-messages`. An empty list leaves the corresponding LB line in place. LB keeps control of the Discord connection, application, buttons, images and timestamp. Disabling the group restores the LB text.
+- Commands use the LB prefix. On a conflict, `meteor-` is added, for example `.meteor-clear`.
+- On an addon error, Notifier shows `MCL Addon Error`; on an LB integration error, `MCL LB Error`. An example message is `ERROR: NullPointerException. check logs`. Details are in `logs/latest.log`. An identical error is suppressed for one minute. Notifications are shown after you join a world.
 
 ### Meteor HUD
 
-В `Settings → Meteor HUD` включите нужный элемент. Настройки находятся в теме LB, а сами элементы остаются на игровом оверлее. У `numby-text` и `meteorist` выберите готовый вариант в `Presets` или введите текст со Starscript в `text`. При пустом тексте элемент скрыт. Для ручного размещения включите `Custom Position` и настройте привязку и смещения в пикселях GUI. Справа и снизу используйте отрицательные смещения. При выключенной ручной позиции MCL размещает элементы в колонке слева.
+Enable the element you need in `Settings → Meteor HUD`. The settings are part of the LB theme, while the elements themselves stay on the game overlay. For `numby-text` and `meteorist`, choose a ready-made option in `Presets` or enter text with Starscript in `text`. An element with empty text is hidden. For manual placement, enable `Custom Position` and set the anchor and offsets in GUI pixels. Use negative offsets from the right and bottom. When manual positioning is disabled, MCL places the elements in a column on the left.
 
-Команды `.meteorhud list`, `.meteorhud add <имя>` и `.meteorhud remove <имя>` управляют теми же экземплярами, что и переключатели LB. Например, `.meteorhud add lag-notifier` включает индикатор задержки. При нормальном соединении он скрыт.
+The `.meteorhud list`, `.meteorhud add <name>` and `.meteorhud remove <name>` commands control the same instances as the LB toggles. For example, `.meteorhud add lag-notifier` enables the lag indicator. It is hidden while the connection is normal.
 
-LB сохраняет параметры одного элемента каждого типа. Копии, которые аддон сам создаёт через `Hud.add` с координатами, живут отдельно. MCL вызывает `tick` раз за игровой тик и рисует активные элементы на каждом кадре. Перетаскивания в редакторе HUD LB нет.
+LB saves the parameters of one element of each type. Copies that an addon creates itself through `Hud.add` with coordinates live separately. MCL calls `tick` once per game tick and draws active elements every frame. There is no dragging in the LB HUD editor.
 
-После выбора пресета, изменения числа строк кнопкой виджета или регистрации нового HUD MCL обновляет страницу ClickGUI. Положение прокрутки может сброситься. Обычный ввод в поле не вызывает перезагрузку.
+After you select a preset, change the number of lines with a widget button or register a new HUD element, MCL refreshes the ClickGUI page. The scroll position may reset. Ordinary typing in a field does not cause a reload.
 
-## Что проверено
+## What has been tested
 
-В test8 исправлен запуск Wayclef 0.9.0-beta.7. Оба перенаправления из его миксинов применились. Проверены импорт настроек по старому имени `soprano-navigation`, модуль `wayclef-navigation` и команда `wayclef`. Камерой управляет FreeCam из LB. Проверка не затрагивала навигацию в мире.
+test8 fixes the launch of Wayclef 0.9.0-beta.7. Both redirects from its mixins were applied. Importing settings by the old name `soprano-navigation`, the `wayclef-navigation` module and the `wayclef` command were tested. The camera is controlled by FreeCam from LB. The test did not cover in-world navigation.
 
-### Набор для проверки
+### Test set
 
-Команда `python3 .github/ci/fetch.py --addons-only` загружает десять оригинальных JAR в `MODS_TO_CHECK/` и проверяет их SHA-256. Это девять разных аддонов. **Две версии Meteorist нужно проверять по очереди.** Для Dino Printer дополнительно нужны [Litematica 0.29.2](https://modrinth.com/mod/litematica/version/wY6SgUwn) и [MaLiLib 0.30.3](https://modrinth.com/mod/malilib/version/231JjEDd). Зависимости Dino Printer в набор не входят.
+The command `python3 .github/ci/fetch.py --addons-only` downloads ten original JARs into `MODS_TO_CHECK/` and verifies their SHA-256. These are nine different addons. **The two Meteorist versions must be tested one at a time.** Dino Printer additionally requires [Litematica 0.29.2](https://modrinth.com/mod/litematica/version/wY6SgUwn) and [MaLiLib 0.30.3](https://modrinth.com/mod/malilib/version/231JjEDd). Dino Printer's dependencies are not included in the set.
 
-После сборки `bash tests/addons.sh folder` проверяет байткод всех JAR в этой папке без их запуска. Результаты находятся в `build/folder/`. Проверяются ссылки на API, селекторы миксинов, прямые вызовы заглушек и источники событий. Проверка в Actions использует только закреплённые в репозитории версии. Полный запуск игры и тесты Hotwire выполняются отдельно.
+After building, `bash tests/addons.sh folder` checks the bytecode of all JARs in this folder without running them. Results are in `build/folder/`. It checks API references, mixin selectors, direct calls to stubs and event sources. The check in Actions uses only the versions pinned in the repository. A full game launch and the Hotwire tests are run separately.
 
-### Профили LiquidBounce
+### LiquidBounce profiles
 
-Тестовая версия LiquidBounce — `0.43.1+26.3`, официальный снимок сборки № 68. SHA-256 файла `../refs/deps/LiquidBounce.jar` — `5d9182ddc91e29f0ce1f4b66f4e777fb562dbf63fb9367db9d99ded8489a95ba`. Исходники LB для сверки темы лежат в `../refs/LiquidBounce`, коммит `43a2a7e8e`. Файлы игрового профиля не используются тестами.
+The test version of LiquidBounce is `0.43.1+26.3`, official build snapshot No. 68. The SHA-256 of `../refs/deps/LiquidBounce.jar` is `5d9182ddc91e29f0ce1f4b66f4e777fb562dbf63fb9367db9d99ded8489a95ba`. The LB sources used to cross-check the theme are in `../refs/LiquidBounce`, commit `43a2a7e8e`. The tests do not use files from the game profile.
 
-| Набор Fabric | Модули | Настройки модулей | Элементы ClickGUI |
+| Fabric set | Modules | Module settings | ClickGUI elements |
 | --- | ---: | ---: | ---: |
-| Без аддонов | 2 | 11 | 15 |
+| No addons | 2 | 11 | 15 |
 | Numby Hack 2.9.1 | 26 | 194 | 215 |
 | Meteorist 26.3-1 | 39 | 510 | 617 |
 | Meteorist 26.3-2 | 40 | 518 | 627 |
-| Numby Hack и Meteorist 26.3-2 | 64 | 701 | 828 |
+| Numby Hack and Meteorist 26.3-2 | 64 | 701 | 828 |
 
-Числа включают два модуля MCL. У самих аддонов в последней строке 62 модуля, 690 настроек и семь элементов HUD. У MCL также есть `lag-notifier`. Отдельно проверяются восемь групп [Meteor HUD](playtest/06/reports/cef/clickgui-hud.png), 11 текстовых пресетов и изменение [очереди Walkerist](playtest/06/reports/cef/clickgui-walker.png). При игровом тесте проверяются переключение `confetti`, бинд, кнопка Quick Settings, группа RichPresence, команды, уведомления, отрисовка текста и сохранение настройки Meteorist при перезапуске.
+The numbers include the two MCL modules. The addons in the last row have 62 modules, 690 settings and seven HUD elements of their own. MCL also has `lag-notifier`. Eight [Meteor HUD](playtest/06/reports/cef/clickgui-hud.png) groups, 11 text presets and changes to the [Walkerist queue](playtest/06/reports/cef/clickgui-walker.png) are checked separately. The in-game test checks toggling `confetti`, a bind, the Quick Settings button, the RichPresence group, commands, notifications, text rendering and that a Meteorist setting persists across a restart.
 
-Штатная Svelte-тема проверяется во [встроенном Chromium](playtest/06/reports/cef/client.log) и в [Firefox](playtest/06/reports/verify-all.log). При вводе обеих строк в ClickGUI клиент LB отправляет их через Unix-сокет в тестовый приёмник Discord IPC. Проверяются сохранение изображений, кнопок и времени, а также возврат исходного статуса. Отображение в настоящем Discord и поведение каждого игрового модуля по отдельности ещё не проверены.
+The standard Svelte theme is tested in the [embedded Chromium](playtest/06/reports/cef/client.log) and in [Firefox](playtest/06/reports/verify-all.log). When both lines are entered in the ClickGUI, the LB client sends them through a Unix socket to a test Discord IPC receiver. The test checks that images, buttons and the timestamp are preserved, and that the original status is restored. Display in real Discord and the behavior of each individual game module have not been tested yet.
 
-В семи проверенных JAR разрешились все найденные прямые ссылки на классы, поля и методы Meteor и Discord IPC. Дополнительно проверяются имена классов Meteor в аннотациях `@Mixin`. У Hontun, Meteor Plus и Meteor Rejects есть пропуски. [Таблица по аддонам](TODO.md#проверка-аддонов) показывает результаты обоих этапов. Наличие класса не гарантирует успешное применение mixin.
+In seven tested JARs, all direct references found to Meteor and Discord IPC classes, fields and methods resolved. Meteor class names in `@Mixin` annotations are checked as well. Hontun, Meteor Plus and Meteor Rejects have gaps. The [per-addon table](TODO.md#проверка-аддонов) shows the results of both stages. The presence of a class does not guarantee that a mixin will apply successfully.
 
-В test6 исправлено [падение test5 на первом кадре](playtest/06/reports/test5-frame-repro.log). Hontun 1.1.0 искал закрытый метод `MeteorRenderPipelines.add(RenderPipeline)` через `getDeclaredMethod`. В MCL появился этот метод, а проверка ссылок теперь распознаёт и такой способ поиска по постоянному имени и списку литералов классов. [Результат до](playtest/06/reports/test5-lookup.log) · [Результат после](playtest/06/reports/links.log).
+test6 fixes the [test5 crash on the first frame](playtest/06/reports/test5-frame-repro.log). Hontun 1.1.0 looked up the private method `MeteorRenderPipelines.add(RenderPipeline)` through `getDeclaredMethod`. This method has been added to MCL, and the reference check now also recognizes this kind of lookup by a constant name and a list of class literals. [Result before](playtest/06/reports/test5-lookup.log) · [Result after](playtest/06/reports/links.log).
 
-У Hontun загрузились без инициализации 952 из 952 классов. В [отдельном профиле](playtest/06/reports/hontun-gui.log) и [с Numby и Meteorist](playtest/06/reports/cef/client.log) загружен исходный `hontun-gui.mixins.json`. В нём 26 миксинов Meteor и пять клиентских, включая `MinecraftRenderFrameMixin`. На [вкладке Hontun](playtest/06/reports/cef/clickgui-hontun.png) доступны 17 элементов управления. Переключение `light-mode` меняет настройку аддона. Активной остаётся тема LiquidBounce. Minecraft скомпилировал два шейдера `ROUNDED_UI` и отрисовал [два прямоугольника](playtest/06/reports/rounded-ui.png). На снимке проверены скругление, смещение и отсечение. Полный Hontun не запускался. В test6 отсутствовала цель `ServerCommand`. С test9 запрос Hontun на вход через Microsoft открывает подтверждение для штатного входа LB. Аддон получает результат отмены.
+For Hontun, 952 of 952 classes loaded without initialization. In a [separate profile](playtest/06/reports/hontun-gui.log) and [with Numby and Meteorist](playtest/06/reports/cef/client.log), the original `hontun-gui.mixins.json` was loaded. It contains 26 Meteor mixins and five client mixins, including `MinecraftRenderFrameMixin`. The [Hontun tab](playtest/06/reports/cef/clickgui-hontun.png) offers 17 controls. Toggling `light-mode` changes the addon setting. The LiquidBounce theme remains active. Minecraft compiled two `ROUNDED_UI` shaders and drew [two rectangles](playtest/06/reports/rounded-ui.png). Rounding, offset and clipping were checked in the screenshot. The full Hontun was not run. In test6 the `ServerCommand` target was missing. Since test9, a Hontun request to sign in through Microsoft opens a confirmation for the standard LB login. The addon receives a cancellation result.
 
-Для части классов Meteorist, Meteor Plus и Meteor Rejects в тестовой среде отсутствуют внешние зависимости, включая Minescript, Xaero, полную версию Baritone, ExploitPreventer и SeedCrackerX. Расширенная проверка `bash tests/addons.sh all` завершается с кодом 1.
+For some classes of Meteorist, Meteor Plus and Meteor Rejects, the test environment lacks external dependencies, including Minescript, Xaero, the full version of Baritone, ExploitPreventer and SeedCrackerX. The extended check `bash tests/addons.sh all` exits with code 1.
 
-## Ограничения
+## Limitations
 
-Поддержка API частичная. В test9 осталось 14 методов с вызовом `StubLog` из прежних 97. Это 13 методов InfinityMiner и `MicrosoftLogin.login(String)`. Счётчик не охватывает все ограничения.
+API support is partial. In test9, 14 methods with a `StubLog` call remain out of the previous 97. These are 13 InfinityMiner methods and `MicrosoftLogin.login(String)`. The counter does not cover all limitations.
 
-- `Modules.getAll()` перечисляет только модули, зарегистрированные через слой. Поэтому `keybinds` из Meteorist не показывает все бинды LB. Для общего списка используйте штатный виджет [Binds](playtest/06/reports/cef/notice-addon.png). В левом верхнем углу на снимке видны и Click GUI, и модуль Numby.
-- Для зарегистрированных конвейеров GUI поддерживаются треугольники с форматами `POS2`, `POS2_COLOR`, `POS2_TEXTURE_COLOR`, буферами uniform и одной текстурой. При извлечении GUI такие команды выполняются поверх интерфейса, в основном буфере кадра. За компиляцию отвечает кэш Minecraft, за загрузку вершин — LB.
-- Произвольная отрисовка тем Meteor, дополнительные цели рендера и редактор расположения Meteor HUD не воспроизводятся. Выбор цвета выполняет LB. У `WHueQuad` и `WBrightnessQuad` оставлены только классы для совместимости.
-- Включение и бинд `Notebot` связаны с LB. Для нот и песен доступны `Note` и `Song`. Выбор NBS и запуск связаны с Notebot в LB. Локальный предпросмотр поддерживает паузу и продолжение. При воспроизведении на блоках после паузы песня запускается сначала. Настройки рендера и настройки блоков определяет LB.
-- Flight использует Fly, NoFall и AntiHunger используют одноимённые модули LB. За отскок отвечает AntiBounce. Повороты проходят через RotationManager.
-- При наличии Baritone MCL использует его API. Без него для движения доступен AutoWalk. Сборка не содержит Baritone.
-- `FakePlayerEntity` использует локальные ID LB и стандартный скин. Аддон управляет появлением и удалением копий. В список команды LB они не добавляются.
-- Точки сохраняют UUID, координаты и измерение при записи и чтении NBT. Список живёт в памяти, автоматического сохранения на диск и отрисовки точек пока нет.
-- Подключение аккаунтов и прокси выполняется через штатные менеджеры LB. MCL не предоставляет токены и не проверяет соединения прокси.
-- Исключения из списка еды в API `AutoEat` применяются только к запросам `shouldEat()`. Для второй руки LB не указывает инициатора действия. Состояние `eating` в этом случае оценивается по типу предмета и порогу голода.
-- `FontUtils` поддерживает Inter Regular и Bold из ресурсов LB и читает явно выбранный файл. Автоматического обхода папок со шрифтами нет.
-- Сбои загрузчика и применения mixin могут произойти до запуска Notifier. В таком случае смотрите первую причину сбоя в `logs/latest.log`.
+- `Modules.getAll()` lists only modules registered through the layer. As a result, `keybinds` from Meteorist does not show all LB binds. For a complete list, use the standard [Binds](playtest/06/reports/cef/notice-addon.png) widget. Both the Click GUI and a Numby module are visible in the upper left corner of the screenshot.
+- Registered GUI pipelines support triangles with the `POS2`, `POS2_COLOR` and `POS2_TEXTURE_COLOR` formats, uniform buffers and a single texture. During GUI extraction, these commands are executed on top of the interface, in the main framebuffer. Minecraft's cache handles compilation and LB handles vertex upload.
+- Custom drawing of Meteor themes, additional render targets and the Meteor HUD layout editor are not reproduced. LB handles color picking. For `WHueQuad` and `WBrightnessQuad`, only the classes are kept for compatibility.
+- Enabling and binding `Notebot` are tied to LB. `Note` and `Song` are available for notes and songs. NBS selection and playback are tied to Notebot in LB. Local preview supports pause and resume. When playing on blocks, the song starts from the beginning after a pause. LB determines the render and block settings.
+- Flight uses Fly, while NoFall and AntiHunger use the LB modules of the same names. AntiBounce handles bouncing. Rotations go through RotationManager.
+- If Baritone is present, MCL uses its API. Without it, AutoWalk is available for movement. The build does not include Baritone.
+- `FakePlayerEntity` uses LB's local IDs and the default skin. The addon controls the spawning and removal of copies. They are not added to the LB command's list.
+- Waypoints keep their UUID, coordinates and dimension when written to and read from NBT. The list lives in memory; there is no automatic saving to disk or waypoint rendering yet.
+- Accounts and proxies are connected through the standard LB managers. MCL does not expose tokens and does not check proxy connections.
+- Exclusions from the food list in the `AutoEat` API apply only to `shouldEat()` queries. For the off hand, LB does not indicate who initiated the action. In this case the `eating` state is estimated from the item type and the hunger threshold.
+- `FontUtils` supports Inter Regular and Bold from LB resources and reads an explicitly selected file. There is no automatic scanning of font folders.
+- Loader failures and mixin application failures can occur before Notifier starts. In that case, look for the first cause of the failure in `logs/latest.log`.
 
 ## GitHub Actions
 
-При каждом push, pull request и запуске из вкладки Actions [проверка MCL](.github/workflows/ci.yml) собирает мод на Java 25, проверяет API, виджеты, уведомления, совместимость десяти JAR из [списка версий](.github/ci/fixtures.lock) и запускает пять изолированных профилей Fabric с Numby и двумя версиями Meteorist. В артефакте `MCL-26.3-<номер>` лежат проверенный JAR и его SHA-256.
+On every push, pull request and manual run from the Actions tab, the [MCL check](.github/workflows/ci.yml) builds the mod on Java 25, checks the API, widgets, notifications and compatibility of the ten JARs from the [version list](.github/ci/fixtures.lock), and runs five isolated Fabric profiles with Numby and two versions of Meteorist. The `MCL-26.3-<number>` artifact contains the tested JAR and its SHA-256.
 
-Чтобы отключить этап, добавьте в коммит пустой файл с точным именем в корне репозитория рядом с `build.sh`. Для включения удалите его из следующего коммита.
+To disable a stage, add an empty file with the exact name to the commit, in the repository root next to `build.sh`. To re-enable it, delete the file in the next commit.
 
-| Файлы в корне | Тесты | Артефакт |
+| Files in root | Tests | Artifact |
 | --- | --- | --- |
-| Нет флагов | Да | Да |
-| `skipTests` | Пропущены | Да |
-| `skipBuild` | Да, на временной сборке | Нет |
-| Оба файла | Пропущены | Нет, зависимости не скачиваются |
+| No flags | Yes | Yes |
+| `skipTests` | Skipped | Yes |
+| `skipBuild` | Yes, on a temporary build | No |
+| Both files | Skipped | No, dependencies are not downloaded |
 
-В свежей копии проекта запустите `python3 .github/ci/fetch.py --tests` и затем `bash tests/run.sh`. Для сборки без тестов достаточно `python3 .github/ci/fetch.py` и `bash build.sh --skip-tests`. Скрипт проверяет SHA-256 каждого входного файла. Соседний каталог `../refs` должен быть пустым или уже содержать именно эти версии. В CI используется официальный клиент Minecraft. Для тестов в игре, Hontun и Chromium нужны дополнительные локальные ресурсы.
+In a fresh copy of the project, run `python3 .github/ci/fetch.py --tests` and then `bash tests/run.sh`. To build without tests, `python3 .github/ci/fetch.py` and `bash build.sh --skip-tests` are enough. The script verifies the SHA-256 of every input file. The sibling directory `../refs` must be empty or already contain exactly these versions. CI uses the official Minecraft client. In-game, Hontun and Chromium tests require additional local resources.
 
-## Сборка и тесты
+## Building and testing
 
-Команды запускаются из `layer/`. Для сборки нужны Java 25, библиотеки в `libs/`, `../refs/deps/` и API в `../refs/hotwire/hotwire-core.jar`. API используется при компиляции и не попадает в JAR слоя. Для тестов Fabric нужны ресурсы в `../refs/`, Linux и Bubblewrap. Для запуска клиента используются Xvfb и Mesa. Тестовые профили создаются в `build/` с отключённой внешней сетью и удаляются при выходе. Ссылки на `playtest/` ведут к локальным отчётам и снимкам экрана, которые не входят в репозиторий.
+Commands are run from `layer/`. Building requires Java 25, the libraries in `libs/` and `../refs/deps/`, and the API in `../refs/hotwire/hotwire-core.jar`. The API is used during compilation and is not included in the layer JAR. Fabric tests require the resources in `../refs/`, Linux and Bubblewrap. Xvfb and Mesa are used to run the client. Test profiles are created in `build/` with external networking disabled and are deleted on exit. Links to `playtest/` point to local reports and screenshots that are not part of the repository.
 
 ```bash
 bash build.sh
@@ -134,26 +134,26 @@ bash tests/client.sh vanilla client hontun-gui
 bash tests/client.sh both cef hontun-gui
 ```
 
-Первая команда собирает `build/meteor-compat.jar`, вторая — `build/libs/meteor-compat-26.3.2.jar`. Для побайтовой сверки добавьте к Gradle `--rerun-tasks`. При инкрементальной компиляции в отладочной информации могут отличаться имена аргументов анонимных классов. Скрипт `run.sh` собирает слой, проверяет основные аддоны и запускает пять профилей Fabric. В режиме `theme` нужны Firefox и geckodriver. Для режима `cef` на Linux x86_64 один раз запустите `bash tests/cef-assets.sh`. Скрипт получает Chromium из репозитория ресурсов LB в `../refs/cef` и сверяет SHA-256.
+The first command produces `build/meteor-compat.jar`, the second `build/libs/meteor-compat-26.3.2.jar`. For a byte-for-byte comparison, add `--rerun-tasks` to Gradle. With incremental compilation, the argument names of anonymous classes may differ in the debug information. The `run.sh` script builds the layer, checks the main addons and launches five Fabric profiles. The `theme` mode requires Firefox and geckodriver. For the `cef` mode on Linux x86_64, run `bash tests/cef-assets.sh` once. The script gets Chromium from the LB resource repository into `../refs/cef` and verifies the SHA-256.
 
-Оба режима добавляют одиночный мир с двумя аддонами и перезапуск с теми же настройками. В `build/client-both-theme/` или `build/client-both-cef/` остаются снимки ClickGUI и журналы `output.log`, `theme.log`, `discord.log`, `restart.log`. Ошибки с меткой `MCL_EXPECTED` намеренно вызываются в тестах аддона и хуков LB. Несколько одновременных исключений одного типа из аддона дают одно уведомление. Отдельное уведомление приходит от LB.
+Both modes add a singleplayer world with two addons and a restart with the same settings. ClickGUI screenshots and the `output.log`, `theme.log`, `discord.log` and `restart.log` logs are left in `build/client-both-theme/` or `build/client-both-cef/`. Errors labeled `MCL_EXPECTED` are triggered deliberately in the addon and LB hook tests. Several simultaneous exceptions of the same type from an addon produce one notification. A separate notification comes from LB.
 
-Команда `bash tests/client.sh vanilla break-indicators` извлекает из Meteor Plus один исходный миксин и подключает его во временном профиле. Точка входа аддона и другие его миксины не загружаются.
+The command `bash tests/client.sh vanilla break-indicators` extracts one original mixin from Meteor Plus and attaches it to a temporary profile. The addon's entrypoint and its other mixins are not loaded.
 
-Скрипт `bash tests/hontun-pipeline.sh` проверяет создание `ROUNDED_UI` без запуска Minecraft. Для воспроизведения `NoSuchMethodException` укажите старый файл аргументом `bash tests/hontun-pipeline.sh playtest/05/meteor-compat-26.3.2-test5.jar`. При наличии локальной копии Hontun этот тест на текущей сборке также запускает `tests/run.sh`.
+The `bash tests/hontun-pipeline.sh` script checks the creation of `ROUNDED_UI` without launching Minecraft. To reproduce the `NoSuchMethodException`, pass the old file as an argument: `bash tests/hontun-pipeline.sh playtest/05/meteor-compat-26.3.2-test5.jar`. If a local copy of Hontun is present, `tests/run.sh` also runs this test against the current build.
 
-Параметр `hontun-gui` проверяет [виджеты](tests/hontun-gui/HontunGuiProbe.java) и [прямоугольники](tests/hontun-gui/HontunRoundedProbe.java) в Minecraft. Скрипт сверяет SHA-256 файла `../refs/hontun-1.1.0-26.3.jar` и копирует в профиль [графические классы, шейдеры и шрифты](playtest/06/reports/gui-inputs.log). Тест сам создаёт `HontunGuiTheme` и вызывает `HontunTab.register()`. В тестовой обвязке у класса `Hontun` есть только поле `THEME`, а `HontunGeo.setEnabled` ничего не делает. Точки входа Hontun и DraggableLists не запускаются. Тестовые классы не попадают в MCL.
+The `hontun-gui` parameter tests the [widgets](tests/hontun-gui/HontunGuiProbe.java) and [rectangles](tests/hontun-gui/HontunRoundedProbe.java) in Minecraft. The script verifies the SHA-256 of `../refs/hontun-1.1.0-26.3.jar` and copies the [graphics classes, shaders and fonts](playtest/06/reports/gui-inputs.log) into the profile. The test itself creates `HontunGuiTheme` and calls `HontunTab.register()`. In the test harness, the `Hontun` class has only the `THEME` field, and `HontunGeo.setEnabled` does nothing. The Hontun and DraggableLists entrypoints are not run. The test classes are not included in MCL.
 
-Скрипт `profiles.sh` требует готовый `build/meteor-compat.jar`. Он проверяет в одиночном мире чистый профиль, Numby и обе версии Meteorist по отдельности. Повторить отдельный запуск можно через `bash tests/rpc.sh both` или `bash tests/client.sh both theme`.
+The `profiles.sh` script requires a ready `build/meteor-compat.jar`. In a singleplayer world, it checks a clean profile, Numby and each of the two Meteorist versions separately. A single run can be repeated with `bash tests/rpc.sh both` or `bash tests/client.sh both theme`.
 
-Команда `bash tests/addons.sh all` запускает расширенную диагностику. Она возвращает код 1 при пропусках API, отсутствии опциональных классов или прямых вызовах заглушек. Отчёты лежат в `build/links.log`, `build/mixins.log`, `build/addons.log` и `build/addons/*.log`. Режим `core` допускает только известное отсутствие класса JobControl у опциональной интеграции Meteorist с Minescript.
+The command `bash tests/addons.sh all` runs extended diagnostics. It returns code 1 on API gaps, missing optional classes or direct calls to stubs. Reports are in `build/links.log`, `build/mixins.log`, `build/addons.log` and `build/addons/*.log`. The `core` mode tolerates only the known absence of the JobControl class in Meteorist's optional Minescript integration.
 
-## Что нашлось в истории Donut Addon
+## What was found in the Donut Addon history
 
-В коммите `92601bc` появился пакет `dev.donut.addon.mv.compat`. В снимке `a4c311f` [DonutAddon](../refs/donut-addon/src/main/kotlin/dev/donut/addon/DonutAddon.kt) регистрирует собственные модули, слушатели и HUD в LB. Его класс [MeteorClient](../refs/donut-addon/src/main/java/dev/donut/addon/mv/compat/MeteorClient.java) даёт перенесённым исходникам доступ к игре, локальной шине событий и журналу. Загрузчика сторонних JAR по точке входа `meteor` в этом пакете нет.
+The `dev.donut.addon.mv.compat` package appeared in commit `92601bc`. In snapshot `a4c311f`, [DonutAddon](../refs/donut-addon/src/main/kotlin/dev/donut/addon/DonutAddon.kt) registers its own modules, listeners and HUD in LB. Its [MeteorClient](../refs/donut-addon/src/main/java/dev/donut/addon/mv/compat/MeteorClient.java) class gives the ported sources access to the game, a local event bus and a logger. This package has no loader for third-party JARs by the `meteor` entrypoint.
 
-За основу для загрузки JAR взят [AC2LB](../refs/AC2LB/README.md). В текущем слое [AddonManager](src/main/java/meteordevelopment/meteorclient/addons/AddonManager.java) получает аддоны из Fabric, а [MeteorCompatAddon](src/main/java/meteordevelopment/meteorcompat/MeteorCompatAddon.java) связывает их с LB.
+[AC2LB](../refs/AC2LB/README.md) was taken as the basis for JAR loading. In the current layer, [AddonManager](src/main/java/meteordevelopment/meteorclient/addons/AddonManager.java) obtains addons from Fabric, and [MeteorCompatAddon](src/main/java/meteordevelopment/meteorcompat/MeteorCompatAddon.java) links them to LB.
 
-## Лицензия
+## License
 
-В основе слоя лежат AC2LB и [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) под [GPL-3.0-or-later](LICENSE). Orbit 0.2.4 и Starscript 0.2.5 распространяются под [MIT](src/main/resources/META-INF/LICENSE-Orbit-Starscript.txt). В разработке, проверке и сборке участвовал OpenAI Codex (GPT-6).
+The layer is based on AC2LB and [Meteor Client](https://github.com/MeteorDevelopment/meteor-client) under [GPL-3.0-or-later](LICENSE). Orbit 0.2.4 and Starscript 0.2.5 are distributed under [MIT](src/main/resources/META-INF/LICENSE-Orbit-Starscript.txt). OpenAI Codex (GPT-6) took part in development, testing and building.
